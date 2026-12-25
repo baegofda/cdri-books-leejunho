@@ -1,0 +1,75 @@
+# 작업 계획
+
+요구사항과 직접 정한 내용은 [`docs/spec.md`](spec.md)에, 완료 기준은 [`docs/acceptance.md`](acceptance.md)에 있고, 화면 설계와 디자인 토큰은 `docs/design.md`에 정합니다.
+
+## 폴더 구성
+
+monha-frontend 플러그인의 코드 작성 규칙에 맞춰 요청 함수와 React Query 훅, 타입과 구현, `useEffect`와 컴포넌트를 나눕니다.
+
+```text
+src/
+  api/                 카카오 책 검색 요청 함수
+  lib/                 QueryClient, 카카오 API용 Axios 인스턴스
+  hooks/queries/       React Query 훅
+  hooks/effects/       스크롤 감지, 바깥 클릭처럼 useEffect가 필요한 훅
+  hooks/               찜하기 목록, 검색기록 훅
+  components/common/   Button, IconButton, TextInput, Select, CountText, EmptyState, ErrorState, Spinner
+  components/layout/   AppLayout, Header
+  components/book/     BookList, BookListItem, BookListItemDetail, BookThumbnail, FavoriteButton, PurchaseLink
+  components/search/   SearchBar, SearchHistory, DetailSearchPopup
+  constants/           검색 조건, 저장 키, 페이지 크기
+  types/               API 응답과 책 타입
+  utils/               저장소 읽기와 쓰기, 가격 계산
+  pages/               SearchPage, FavoritesPage, NotFoundPage
+```
+
+`components/common/`과 `components/book/`은 두 화면이 함께 쓰는 공용 컴포넌트 후보입니다. `BookList`는 책 배열과 다음 묶음을 불러오는 함수를 받아, 검색 결과와 찜한 책이 같은 목록을 씁니다. `FavoriteButton`은 접힌 줄의 썸네일과 펼친 줄의 큰 표지에서 함께 쓰는 찜하기 버튼입니다. 이름과 나누는 기준은 `docs/design.md`에서 확정합니다. 이 앱에는 서버 데이터를 바꾸는 요청이 없으므로 `useMutation`은 쓰지 않습니다.
+
+## 구현 순서
+
+단계별 완료 기준이 가리키는 항목은 `docs/acceptance.md`에 있습니다.
+
+1. 화면 설계와 디자인 토큰
+   - 만드는 것: 시안의 색, 글자 크기, 간격 값, 컴포넌트별 상태, 시안에 없는 로딩과 오류 모습, 1024px에서의 헤더 여백, 찜한 책이 목록에서 사라진 뒤의 포커스 위치, 화살표로 고른 검색기록의 강조 모습, 화살표와 Tab 키를 쓸 때의 포커스 이동, 고른 기록을 스크린 리더에 알리는 접근성 속성, 검색 결과 영역, 건수 문구, 실패 안내 문구에 포커스가 있을 때의 모습
+   - 건드리는 파일: `docs/design.md`
+   - 완료 기준: 두 화면과 상세 검색 팝업의 모든 값이 시안 값 또는 직접 정한 값으로 적혀 있고, 1024px에서의 헤더 여백이 정해져 있습니다. 검색기록의 키보드 조작은 키마다 포커스 위치와 접근성 속성이 적혀 있습니다. 검색 결과 영역, 건수 문구, 실패 안내 문구는 포커스가 있을 때의 모습이 적혀 있습니다.
+2. 기반과 공통 레이아웃
+   - 만드는 것: 토큰, 글꼴, 헤더, 두 화면의 라우트(`/search`, `/favorites`)와 `/`에서 `/search`로 보내는 이동, 기본 공용 컴포넌트, 초기 화면과 빈 화면
+   - 건드리는 파일: `src/index.css`, `src/routes.tsx`, `src/pages/`, `src/components/layout/`, `src/components/common/`, `index.html`과 `package.json`의 이름
+   - 완료 기준: 두 메뉴로 화면을 오갈 수 있고, 두 화면의 빈 상태가 1920px에서 시안과 같고, 1024px과 2560px에서 `docs/design.md`의 배치와 같습니다. 예시 홈 화면과 그 테스트는 없습니다. `/`로 들어오면 `/search`로 옮겨지고, 뒤로 가기를 눌러도 `/`로 돌아오지 않습니다.
+3. 카카오 책 검색 API 연동
+   - 만드는 것: Axios 의존성, 기본 주소와 인증 헤더를 설정한 Axios 인스턴스, Axios 오류를 앱의 오류 형태로 바꾸는 응답 인터셉터, 응답 타입, 요청 함수, 검색 훅, 캐시 설정, 상태 코드에 따른 재시도 설정, 오프라인에서도 요청을 보내 실패로 처리하는 `networkMode` 설정
+   - 건드리는 파일: `package.json`, `pnpm-lock.yaml`, `src/lib/`, `src/api/`, `src/types/`, `src/constants/`, `src/hooks/queries/`
+   - 완료 기준: 조건별 요청 파라미터, 인증 헤더, 상태 코드가 있는 오류와 네트워크 오류의 변환, 4xx와 5xx의 재시도 차이를 테스트로 확인했습니다. 할인가가 없는 책의 `sale_price` 값과 `isbn`이 비어 있는 책이 있는지를 실제 응답으로 확인했고, `docs/spec.md`의 결정과 다르면 `docs/spec.md`를 고쳤습니다.
+4. 전체 검색과 결과 목록
+   - 만드는 것: 검색창, URL의 검색 조건, 입력하는 동안에는 요청하지 않고 Enter로 실행하는 검색, 첫 10권의 접힌 줄 목록, 가격 계산, 로딩과 오류 상태, 표지 지연 로딩, 미리 잡아 두는 표지 자리 크기
+   - 건드리는 파일: `src/pages/`, `src/components/search/`, `src/components/book/`, `src/utils/`
+   - 완료 기준: 전체 검색의 완료 기준을 채웁니다. 공백만 입력하고 Enter를 눌렀을 때 검색기록이 그대로인지는 검색기록을 만드는 단계에서 확인합니다. 검색 결과 목록과 상세보기의 완료 기준 가운데 건수의 천 단위 쉼표, 접힌 줄의 표시 항목(표지, 제목, 저자, 가격, "구매하기", "상세보기"), 여러 저자의 쉼표 표기, 빈 저자 자리와 표지 대체 영역, 접힌 줄의 가격(할인가가 있으면 할인가, 없으면 원가)도 채웁니다.
+5. 상세보기와 구매하기
+   - 만드는 것: 펼친 줄, 새 탭 링크
+   - 건드리는 파일: `src/components/book/`
+   - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 "상세보기"로 펼친 줄을 열고 닫는 것, 두 줄을 함께 열어 두고 새로 검색하면 접힌 줄로 시작하는 것, 할인가가 있는 책과 없는 책의 펼친 줄 가격, 빈 소개 글, "구매하기"의 새 탭 이동을 채웁니다.
+6. 다음 10권 불러오기
+   - 만드는 것: 스크롤 감지 훅, 다음 페이지 로딩과 오류 상태
+   - 건드리는 파일: `src/hooks/effects/`, `src/hooks/queries/`, `src/components/book/`
+   - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 다음 10권이 이어지고 펼친 줄이 유지되는 것, 마지막 페이지 이후 요청하지 않는 것, 50페이지 상한, 다음 10권 요청이 실패해도 기존 목록이 남고 "다시 시도"로 이어 불러오는 것, 목록 아래의 "다시 시도"를 누른 뒤의 포커스 위치를 채웁니다.
+7. 검색기록
+   - 만드는 것: `localStorage` 저장 도구, 검색기록 훅과 목록, 위아래 화살표, Enter, Escape 키 조작
+   - 건드리는 파일: `src/utils/`, `src/hooks/`, `src/components/search/`
+   - 완료 기준: 검색기록의 완료 기준을 모두 채웁니다.
+8. 상세 검색
+   - 만드는 것: 팝업, 조건 셀렉트, 전체 검색과의 상호 초기화
+   - 건드리는 파일: `src/components/search/`, `src/components/common/`, `src/hooks/effects/`
+   - 완료 기준: 상세 검색의 완료 기준을 모두 채웁니다.
+9. 찜하기와 내가 찜한 책
+   - 만드는 것: 찜하기 목록 훅, 접힌 줄과 펼친 줄의 찜하기 버튼, 찜한 책 목록, 찜하기 버튼을 누른 책의 줄만 다시 렌더링하는 구조
+   - 건드리는 파일: `src/hooks/`, `src/components/book/`, `src/pages/`
+   - 완료 기준: 찜하기와 내가 찜한 책의 완료 기준을 모두 채웁니다.
+10. 전체 점검
+    - 점검하는 것: 렌더링 횟수, 이미지 요청, 키보드 조작, 1024px부터 2560px까지의 배치, 시안과의 일치. 점검에서 나온 문제는 이 단계에서 고칩니다.
+    - 건드리는 파일: 점검에서 문제가 나온 `src/`의 파일
+    - 완료 기준: 공통과 성능의 완료 기준을 모두 채웁니다.
+11. 문서와 제출
+    - 만드는 것: 템플릿 설명을 대신하는 과제용 `README.md`. 라이브러리 선택 이유에 Axios를 추가한 이유와 상태 관리 라이브러리를 쓰지 않은 이유를 적습니다.
+    - 건드리는 파일: `README.md`
+    - 완료 기준: 제출의 완료 기준을 모두 채웁니다.
