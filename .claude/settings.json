@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "ask": ["Bash(git commit *)", "Bash(git push *)"]
+  },
+  "extraKnownMarketplaces": {
+    "sagwan": {
+      "source": {
+        "source": "github",
+        "repo": "baegofda/sagwan"
+      }
+    },
+    "monha": {
+      "source": {
+        "source": "github",
+        "repo": "baegofda/monha"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "sagwan@sagwan": true,
+    "monha@monha": true,
+    "monha-frontend@monha": true
+  }
+}
