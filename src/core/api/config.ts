@@ -5,13 +5,13 @@ import {
   API_TIMEOUT_MS,
   BASE_URL_VARIANTS,
 } from '@/core/api/constants';
-import type { BaseUrlVariantsTypes } from '@/core/api/types/config';
+import type { CreateInstanceParams } from '@/core/api/types/config';
 
 const setAuthorizationOnRequest = ({ headers }: InternalAxiosRequestConfig) => {
   headers.Authorization = `KakaoAK ${import.meta.env.VITE_KAKAO_REST_API_KEY}`;
 };
 
-const createInstance = (variants: BaseUrlVariantsTypes) => {
+const createInstance = ({ variants }: CreateInstanceParams) => {
   const instance = axios.create({
     baseURL: API_BASE_URLS[variants],
     timeout: API_TIMEOUT_MS,
@@ -32,4 +32,4 @@ const createInstance = (variants: BaseUrlVariantsTypes) => {
   return instance;
 };
 
-export const instance = createInstance(BASE_URL_VARIANTS.KAKAO);
+export const instance = createInstance({ variants: BASE_URL_VARIANTS.KAKAO });

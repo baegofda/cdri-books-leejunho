@@ -19,7 +19,7 @@ const SearchContainer = () => {
   const resultHeadingId = useId();
   const { key: locationKey } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const condition = getSearchCondition(searchParams);
+  const condition = getSearchCondition({ searchParams });
   const { data, isError, errorUpdateCount, refetch } =
     useBookSearchQuery(condition);
   const books = data?.pages.flatMap(({ documents }) => documents);

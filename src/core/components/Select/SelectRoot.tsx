@@ -1,14 +1,17 @@
 import { useId, useState } from 'react';
 
 import { SelectContext } from '@/core/components/Select/selectContext';
-import type { SelectRootProps } from '@/core/components/Select/types';
+import type {
+  SelectOpenListParams,
+  SelectRootProps,
+} from '@/core/components/Select/types';
 
 const SelectRoot = ({ children, ...selectProps }: SelectRootProps) => {
   const listId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [activeId, setActiveId] = useState<string>();
 
-  const openList = (nextActiveId?: string) => {
+  const openList = ({ nextActiveId }: SelectOpenListParams) => {
     setIsOpen(true);
     setActiveId(nextActiveId);
   };

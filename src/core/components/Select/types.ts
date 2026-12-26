@@ -1,5 +1,9 @@
 import type { PropsWithChildren } from 'react';
 
+export interface SelectOpenListParams {
+  nextActiveId?: string;
+}
+
 export interface SelectContextValue {
   value: string;
   onChange: (value: string) => void;
@@ -8,7 +12,7 @@ export interface SelectContextValue {
   listId: string;
   isOpen: boolean;
   activeId?: string;
-  openList: (activeId?: string) => void;
+  openList: (params: SelectOpenListParams) => void;
   closeList: () => void;
 }
 

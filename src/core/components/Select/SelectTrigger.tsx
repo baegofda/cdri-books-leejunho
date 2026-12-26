@@ -31,14 +31,14 @@ const SelectTrigger = ({ label }: SelectTriggerProps) => {
       return;
     }
 
-    openList();
+    openList({});
   };
 
   const handleSelectKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     event.preventDefault();
 
     if (!isOpen) {
-      openList(getOptionIds()[0]);
+      openList({ nextActiveId: getOptionIds()[0] });
 
       return;
     }
@@ -56,13 +56,15 @@ const SelectTrigger = ({ label }: SelectTriggerProps) => {
     const optionIds = getOptionIds();
 
     if (!isOpen) {
-      openList(optionIds[0]);
+      openList({ nextActiveId: optionIds[0] });
 
       return;
     }
 
     const nextIndex = optionIds.indexOf(activeId ?? '') + 1;
-    openList(optionIds[Math.min(nextIndex, optionIds.length - 1)]);
+    openList({
+      nextActiveId: optionIds[Math.min(nextIndex, optionIds.length - 1)],
+    });
   };
 
   const handleArrowUpKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -72,19 +74,23 @@ const SelectTrigger = ({ label }: SelectTriggerProps) => {
     const activeIndex = optionIds.indexOf(activeId ?? '');
 
     if (!isOpen || activeIndex === -1) {
-      openList(optionIds.at(-1));
+      openList({ nextActiveId: optionIds.at(-1) });
 
       return;
     }
 
-    openList(optionIds[Math.max(activeIndex - 1, 0)]);
+    openList({ nextActiveId: optionIds[Math.max(activeIndex - 1, 0)] });
   };
 
   const handleEdgeKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (!isOpen) return;
 
     event.preventDefault();
-    openList(getOptionIds().at(event.key === KEYBOARD_KEYS.HOME ? 0 : -1));
+    openList({
+      nextActiveId: getOptionIds().at(
+        event.key === KEYBOARD_KEYS.HOME ? 0 : -1,
+      ),
+    });
   };
 
   const handleEscapeKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
