@@ -80,7 +80,7 @@
 
 찜하기의 추가와 삭제는 `shared/utils/updateFavorites.ts`에, 검색기록의 추가와 삭제는 `search/hooks/useSearchHistory.ts`에 있습니다.
 
-## 고칠 때 지킬 약속
+## 수정 시 유의사항
 
 - **책의 구분 값**: `getBookKey`(`isbn`과 `datetime`)를 목록의 `key`와 찜 여부 판정에 함께 씁니다. `url`이나 순번으로 바꾸지 않습니다. 이유는 [찜하기](spec.md#찜하기)에 있습니다.
 - **다시 그리는 범위**: 찜하기를 누르면 그 책의 하트 버튼만 다시 그립니다. `BookListItem`의 `memo`, 컨테이너가 `useCallback`으로 고정한 `renderFavoriteButton`, 참/거짓만 구독하는 `useFavorite` 가운데 하나라도 바꾸면 깨질 수 있습니다. `pages/favoriteRendering.test.tsx`가 확인합니다.
@@ -92,7 +92,7 @@
 - **DOM 순서에 기대는 코드**: 다음 10권과 찜 해제 뒤의 포커스는 `ul`의 n번째 자식을 n번째 책으로 봅니다. 다음 10권은 줄 안의 첫 버튼이나 링크를, 찜 해제는 `button[aria-pressed]`를 찾습니다. 검색기록 삭제는 `role="row"`와 마지막 `gridcell`의 버튼을 찾습니다.
 - **컨테이너와 컴포넌트**: `container/`가 조회 결과와 저장소를 읽고, `components/`는 props로 받아 그립니다. `components/`의 훅은 화면 조작 상태만 다룹니다. 그래서 하트 버튼은 컨테이너가 `renderFavoriteButton`으로 넣어 줍니다. 나머지 코드 규칙은 [`CLAUDE.md`](../CLAUDE.md)에 있습니다.
 
-## 이것을 고치려면 여기
+## 참고 가이드
 
 `search/`, `favorites/`, `shared/`는 `src/domains/books/libraries/` 아래, `books/`는 `src/domains/` 아래, 나머지는 `src/` 기준입니다.
 
@@ -103,7 +103,7 @@
 | 찜한 책의 한 번 표시 권수                | `favorites/constants/favoritesPage.ts`                                                                                                                                                            |
 | 검색기록 개수                            | `search/constants/searchHistory.ts`                                                                                                                                                               |
 | 다음 페이지를 부르는 시점                | `shared/constants/infiniteScroll.ts`                                                                                                                                                              |
-| 색과 글자 토큰                           | `core/styles/globals.css`의 `@theme`, [`design.md`의 토큰 표](design.md#토큰). 토큰이 아닌 색(버튼의 hover 색 등)은 컴포넌트에 있어 `grep -rnE "\[[^]]*#[0-9a-fA-F]{6}" src`로 찾아 따로 고칩니다 |
+| 색과 글자 토큰                           | `core/styles/globals.css`의 `@theme`, `design.md`[의 토큰 표](design.md#토큰). 토큰이 아닌 색(버튼의 hover 색 등)은 컴포넌트에 있어 `grep -rnE "\[[^]]*#[0-9a-fA-F]{6}" src`로 찾아 따로 고칩니다 |
 | 메뉴와 화면 추가                         | `core/constants/routePaths.ts`, `routes.tsx`, `pages/`, `core/templates/rootLayout/Header/constants.ts`                                                                                           |
 | 요청 오류 처리                           | `core/lib/queryClient.ts`(재시도), `core/api/config.ts`(인터셉터), `search/container/SearchContainer.tsx`(안내 문구)                                                                              |
 | 접힌 줄과 펼친 줄의 모양                 | `shared/components/BookListItem/`                                                                                                                                                                 |
@@ -128,7 +128,3 @@
 | 검색, 찜, 팝업 조작 | `searchHistory.ts`, `favorites.ts`, `detailSearch.ts`                                                                                                         |
 
 요청이 나가는 테스트는 `stubKakaoAdapter`를 먼저 부릅니다. `setup.ts`는 요청을 가로채지 않습니다.
-
-## 알려진 한계
-
-`spec.md`의 [검색](spec.md#검색), [결과 목록과 가격](spec.md#결과-목록과-가격), [찜하기](spec.md#찜하기), [화면 범위와 기술](spec.md#화면-범위와-기술) 절에 있습니다. 화면 모양의 한계는 [`design.md`의 시안에 없어 직접 정한 것](design.md#시안에-없어-직접-정한-것) 절에도 있습니다. 확인하지 못한 항목은 [`design.md`의 미확인](design.md#미확인)에 있습니다.
