@@ -21,6 +21,7 @@ import {
 } from '@/core/mocks/kakaoAdapter';
 import { createPendingResponse } from '@/core/mocks/pendingResponse';
 import { renderRoutes } from '@/core/mocks/renderRoutes';
+import { getInput, search } from '@/core/mocks/searchHistory';
 import { waitForIdle } from '@/core/mocks/waitForIdle';
 
 const createBooks = (count: number) =>
@@ -30,8 +31,6 @@ const createBooks = (count: number) =>
 
 const respondWithBooks = (documents = createBooks(10), totalCount = 1234) =>
   resolveWith(createSearchResponse({ documents, totalCount }));
-
-const getInput = () => screen.getByRole('textbox', { name: '도서 검색어' });
 
 const getResultRegion = () => screen.getByRole('region', { name: '검색 결과' });
 
@@ -44,14 +43,6 @@ const getCountText = (count: string) =>
 
 const getSearch = ({ state }: ReturnType<typeof renderRoutes>) =>
   new URLSearchParams(state.location.search);
-
-const search = async (query: string) => {
-  const user = userEvent.setup();
-  await user.clear(getInput());
-  await user.type(getInput(), `${query}{Enter}`);
-
-  return user;
-};
 
 const ERROR_MESSAGE = '검색 결과를 불러오지 못했습니다.';
 const EMPTY_MESSAGE = '검색된 결과가 없습니다.';
@@ -80,7 +71,7 @@ describe('전체 검색', () => {
     const adapter = stubKakaoAdapter(respondWithBooks());
     const router = renderRoutes({ initialEntries: ['/search'] });
 
-    await search('  하루키  ');
+    await search({ query: '  하루키  ' });
 
     expect(await screen.findAllByRole('listitem')).toHaveLength(10);
     await waitFor(() => expect(getCountText('1,234')).toHaveFocus());
@@ -113,7 +104,7 @@ describe('전체 검색', () => {
     stubKakaoAdapter(respondWithBooks([], 0));
     renderRoutes({ initialEntries: ['/search'] });
 
-    await search('없는 책');
+    await search({ query: '없는 책' });
 
     expect(await screen.findByText(EMPTY_MESSAGE)).toBeInTheDocument();
     await waitFor(() => expect(getCountText('0')).toHaveFocus());
@@ -124,7 +115,7 @@ describe('전체 검색', () => {
     const router = renderRoutes({ initialEntries: ['/search?query=a'] });
     await screen.findAllByRole('listitem');
 
-    await search('   ');
+    await search({ query: '   ' });
 
     expect(getInput()).toHaveFocus();
     expect(screen.getAllByRole('listitem')).toHaveLength(10);
@@ -164,9 +155,9 @@ describe('전체 검색', () => {
       )(config),
     );
     const router = renderRoutes({ initialEntries: ['/search'] });
-    await search('첫째');
+    await search({ query: '첫째' });
     await screen.findByText('첫째의 책');
-    await search('둘째');
+    await search({ query: '둘째' });
     await screen.findByText('둘째의 책');
 
     act(() => getCountText('1').blur());
@@ -182,15 +173,15 @@ describe('전체 검색', () => {
   it('캐시된 검색어나 같은 검색어로 다시 검색하면 새 요청 없이 건수 문구에 포커스를 둡니다', async () => {
     const adapter = stubKakaoAdapter(respondWithBooks());
     const router = renderRoutes({ initialEntries: ['/search'] });
-    await search('첫째');
+    await search({ query: '첫째' });
     await screen.findAllByRole('listitem');
-    await search('둘째');
+    await search({ query: '둘째' });
     await waitFor(() => expect(adapter).toHaveBeenCalledTimes(2));
     await screen.findAllByRole('listitem');
 
-    await search('첫째');
+    await search({ query: '첫째' });
     await waitFor(() => expect(getCountText('1,234')).toHaveFocus());
-    await search('  첫째 ');
+    await search({ query: '  첫째 ' });
 
     await waitFor(() => expect(getCountText('1,234')).toHaveFocus());
     expect(getInput()).toHaveValue('첫째');
@@ -205,7 +196,7 @@ describe('전체 검색', () => {
     stubKakaoAdapter(respond(respondWithBooks()));
     renderRoutes({ initialEntries: ['/search'] });
 
-    await search('하루키');
+    await search({ query: '하루키' });
 
     expect(getResultRegion()).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent('검색 중입니다.');
@@ -221,7 +212,7 @@ describe('전체 검색', () => {
     const { respond, settleAll } = createPendingResponse();
     stubKakaoAdapter(respond(respondWithBooks()));
     renderRoutes({ initialEntries: ['/search'] });
-    const user = await search('하루키');
+    const user = await search({ query: '하루키' });
 
     await user.click(getInput());
     await settleAll();
@@ -235,11 +226,11 @@ describe('전체 검색', () => {
     const adapter = stubKakaoAdapter(respondWithBooks());
     const router = renderRoutes({ initialEntries: ['/search?query=처음'] });
     await screen.findAllByRole('listitem');
-    await search('첫째');
+    await search({ query: '첫째' });
     await waitFor(() => expect(getCountText('1,234')).toHaveFocus());
     const { respond, settleAll } = createPendingResponse();
     adapter.mockImplementation(respond(respondWithBooks([], 0)));
-    await search('둘째');
+    await search({ query: '둘째' });
     expect(screen.getByRole('status')).toBeInTheDocument();
     expect(adapter).toHaveBeenCalledTimes(3);
 
@@ -262,7 +253,7 @@ describe('전체 검색', () => {
     await screen.findAllByRole('listitem');
     const { respond, settleAll } = createPendingResponse();
     adapter.mockImplementation(respond(respondWithBooks(createBooks(1), 1)));
-    await search('둘째');
+    await search({ query: '둘째' });
     expect(screen.getByRole('status')).toBeInTheDocument();
 
     await act(() => router.navigate(-1));
@@ -290,7 +281,7 @@ describe('전체 검색', () => {
     );
     renderRoutes({ initialEntries: ['/search'] });
 
-    await search('하루키');
+    await search({ query: '하루키' });
 
     const message = await screen.findByText(ERROR_MESSAGE);
     await waitFor(() => expect(message).toHaveFocus());
@@ -341,7 +332,7 @@ describe('전체 검색', () => {
     await screen.findByText(ERROR_MESSAGE);
     adapter.mockImplementation(respondWithBooks());
 
-    await search('a');
+    await search({ query: 'a' });
 
     await waitFor(() => expect(getCountText('1,234')).toHaveFocus());
     expect(adapter).toHaveBeenCalledTimes(2);
@@ -361,7 +352,7 @@ describe('전체 검색', () => {
       await screen.findByText(ERROR_MESSAGE);
       adapter.mockImplementation(respondWithBooks());
 
-      await search('a');
+      await search({ query: 'a' });
 
       await waitFor(() => expect(getCountText('1,234')).toHaveFocus());
       expect(adapter).toHaveBeenCalledTimes(2);
@@ -376,7 +367,7 @@ describe('전체 검색', () => {
       window.dispatchEvent(new Event('offline'));
     });
 
-    const user = await search('하루키');
+    const user = await search({ query: '하루키' });
 
     expect(await screen.findByText(ERROR_MESSAGE)).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -394,13 +385,13 @@ describe('전체 검색', () => {
       rejectWithStatus(HttpStatusCode.Unauthorized),
     );
     renderRoutes({ initialEntries: ['/search'] });
-    await search('첫째');
+    await search({ query: '첫째' });
     await screen.findByText(ERROR_MESSAGE);
     adapter.mockImplementation(respondWithBooks());
-    await search('둘째');
+    await search({ query: '둘째' });
     await screen.findAllByRole('listitem');
 
-    await search('첫째');
+    await search({ query: '첫째' });
 
     await waitFor(() => expect(adapter).toHaveBeenCalledTimes(3));
     await waitFor(() => expect(getCountText('1,234')).toHaveFocus());
@@ -429,7 +420,7 @@ describe('전체 검색', () => {
       await screen.findAllByRole('listitem');
       expect(getInput()).toHaveValue('');
 
-      await search('a');
+      await search({ query: 'a' });
       await waitFor(() => expect(adapter).toHaveBeenCalledTimes(2));
 
       const targets = getRequestedUrls(adapter).map((url) =>
@@ -696,12 +687,12 @@ describe('상세보기와 구매하기', () => {
 
   it('같은 책이 있는 캐시된 결과로 새로 검색하면 접힌 줄로 시작합니다', async () => {
     const { user } = await renderBooks([SHARED_BOOK]);
-    await search('둘째');
+    await search({ query: '둘째' });
     await waitFor(() => expect(getCountText('1')).toHaveFocus());
     await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
     expect(getExpandedStates()).toEqual(['true']);
 
-    await search('첫째');
+    await search({ query: '첫째' });
 
     await waitFor(() => expect(getCountText('1')).toHaveFocus());
     expect(getInput()).toHaveValue('첫째');
@@ -713,7 +704,7 @@ describe('상세보기와 구매하기', () => {
     await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
     expect(getExpandedStates()).toEqual(['true']);
 
-    await search('첫째');
+    await search({ query: '첫째' });
 
     await waitFor(() => expect(getExpandedStates()).toEqual(['false']));
   });
@@ -721,7 +712,7 @@ describe('상세보기와 구매하기', () => {
   it('뒤로 가거나 앞으로 가면 접힌 줄로 시작합니다', async () => {
     const { router, user } = await renderBooks([SHARED_BOOK]);
     await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
-    await search('둘째');
+    await search({ query: '둘째' });
     await waitFor(() => expect(getCountText('1')).toHaveFocus());
     await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
     expect(getExpandedStates()).toEqual(['true']);

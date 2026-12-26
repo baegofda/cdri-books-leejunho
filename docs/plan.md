@@ -12,16 +12,17 @@ src/
   core/
     api/               Axios 인스턴스, 기본 주소, 요청 경로, 쿼리 키
     components/        PageTitle, Button, IconButton, TextInput, Select, SearchCountText, NoData, ErrorState, Spinner
-    constants/         주소 경로, 버튼의 종류와 크기, 키보드 키, 글자 크기 단위, 쿼리 설정
+    constants/         주소 경로, 버튼의 종류와 크기, 키보드 키, 글자 크기 단위, 쿼리 설정, localStorage 키
     lib/               QueryClient
     mocks/             테스트 보조 파일
     styles/            globals.css에 토큰과 글꼴
     templates/rootLayout/  AppLayout, Header
-    utils/             localStorage 읽기와 쓰기
+    types/             localStorage를 다루는 타입
+    utils/             localStorage를 읽고 쓰는 storage, 저장한 값을 구독하는 createStorageStore
   domains/books/
     api/               constants(검색 조건, 페이지 크기), types, requests, queries
     libraries/
-      search/          container(SearchContainer), components(SearchBox, SearchHistory, DetailSearchPopup), hooks(검색기록 훅, 검색 뒤 포커스 이동 훅, 다음 10권 뒤 포커스 이동 훅, effects에 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 바깥 클릭), constants(주소의 검색 파라미터 이름, 검색 상태, 포커스를 받을 요소의 선택자), types(검색 상태, 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 검색 조건 읽기), utils(주소에서 검색 조건 읽기, 검색 상태 판정)
+      search/          container(SearchContainer), components(SearchBox, SearchHistory, DetailSearchPopup), hooks(검색기록 훅, 검색기록 목록 훅, 검색 뒤 포커스 이동 훅, 다음 10권 뒤 포커스 이동 훅, effects에 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 바깥 클릭), constants(주소의 검색 파라미터 이름, 검색 상태, 포커스를 받을 요소의 선택자, 검색기록 최대 개수), types(검색 상태, 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 검색 조건 읽기, 검색기록), utils(주소에서 검색 조건 읽기, 검색 상태 판정, 검색기록 저장소, 검색기록 칸의 id, 옆 줄의 삭제 버튼 찾기)
       favorites/       container(FavoritesContainer)
       shared/          components(BookList, BookListItem, BookListItemDetail, BookThumbnail, FavoriteButton, PurchaseLink), hooks(찜하기 목록 훅, 목록 끝 감지 훅, effects에 목록 끝 감지), constants(목록 끝 감지 범위), types(가격 표기, 소개 글의 HTML 엔티티 풀기, 목록 끝 감지), utils(가격 계산, 가격 표기, 책의 key, 소개 글의 HTML 엔티티 풀기)
   pages/               SearchPage, FavoritesPage, NotFoundPage
@@ -70,8 +71,8 @@ src/
    - 건드리는 파일: `src/core/components/Button/`, `src/core/components/ErrorState/`, `src/core/mocks/`, `src/domains/books/libraries/shared/components/`, `src/domains/books/libraries/shared/constants/`, `src/domains/books/libraries/shared/hooks/`, `src/domains/books/libraries/shared/types/`, `src/domains/books/libraries/search/container/`, `src/domains/books/libraries/search/hooks/`, `src/domains/books/libraries/search/constants/`, `src/domains/books/libraries/search/types/`, `src/pages/`(테스트)
    - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 다음 10권이 이어지고 펼친 줄이 유지되는 것, 마지막 페이지 이후 요청하지 않는 것, 50페이지 상한, 다음 10권 요청이 실패해도 기존 목록이 남고 "다시 시도"로 이어 불러오는 것을 채웁니다. 목록 아래의 "다시 시도"를 누른 뒤 요청이 성공하면 새로 붙은 첫 번째 책의 줄에 있는 첫 번째 조작 요소로, 다시 실패하면 "다시 시도" 버튼으로 포커스가 옮겨 갑니다. 찜하기 버튼은 "찜하기와 내가 찜한 책" 단계에서 만들므로, 찜하기 버튼으로 포커스가 옮겨 가는 것은 그 단계에서 확인합니다. 목록의 key는 `isbn`과 출간일을 합친 값을 그대로 쓰고, 두 값이 모두 같은 책도 합치거나 지우지 않습니다. 이런 책이 있으면 key가 겹치는 한계가 남습니다. 2026-12-26에 실제 카카오 API를 검색어 10개로 호출해 받은 4,569권 가운데 검색어 4개의 결과에서 두 값이 모두 같은 책이 13묶음 나왔고, 월간지 "요리"의 1월호부터 12월호까지 12권이 그 예입니다. 화면 배율과 상관없이 목록 끝까지 내리면 다음 10권을 불러옵니다. 다음 10권이 남아 있으면, 실패한 적이 있든 없든 이미 받은 목록을 다시 받는 동안(5분이 지나 돌아온 경우 포함) 목록 아래에 로딩 표시를 보여 줍니다. 다음 10권이 남아 있지 않으면 보여 주지 않습니다. 기존 목록을 다시 받다가 실패하면 안내 없이 목록을 유지하고 다음 10권을 이어 불러옵니다.
 9. 검색기록
-   - 만드는 것: `localStorage` 저장 도구, 검색기록 훅과 목록, 위아래 화살표, Enter, Escape 키 조작
-   - 건드리는 파일: `src/core/utils/`, `src/domains/books/libraries/search/hooks/`, `src/domains/books/libraries/search/components/`, `src/domains/books/libraries/search/container/`
+   - 만드는 것: `localStorage`를 읽고 쓰는 `storage`, 저장한 값을 구독하는 `createStorageStore`, 저장 키, 검색기록 훅과 목록, 위아래 화살표, Enter, Escape 키 조작
+   - 건드리는 파일: `src/core/components/TextInput/`, `src/core/constants/`, `src/core/mocks/`, `src/core/types/`, `src/core/utils/`, `src/domains/books/libraries/search/components/`, `src/domains/books/libraries/search/constants/`, `src/domains/books/libraries/search/container/`, `src/domains/books/libraries/search/hooks/`, `src/domains/books/libraries/search/types/`, `src/domains/books/libraries/search/utils/`, `src/pages/`(테스트)
    - 완료 기준: 검색기록의 완료 기준을 모두 채웁니다.
 10. 상세 검색
     - 만드는 것: 팝업, 조건 셀렉트, 전체 검색과의 상호 초기화

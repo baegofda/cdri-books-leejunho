@@ -5,7 +5,7 @@ export const TEXT_INPUT_VARIANTS = {
 
 export const TEXT_INPUT_WRAPPER_STYLES = {
   [TEXT_INPUT_VARIANTS.SEARCH]:
-    'w-120 items-center gap-2.75 rounded-[6.25rem] bg-palette-light-gray py-2.5 pl-2.5 has-focus-visible:outline-2 has-focus-visible:outline-palette-primary',
+    'w-120 items-center gap-2.75 rounded-[6.25rem] bg-palette-light-gray py-2.5 pl-2.5',
   [TEXT_INPUT_VARIANTS.UNDERLINE]: 'min-w-0 flex-1',
 };
 

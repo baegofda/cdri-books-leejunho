@@ -12,5 +12,6 @@ vi.stubEnv('VITE_KAKAO_REST_API_KEY', 'test-rest-api-key');
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   resetIntersectionObserver();
 });

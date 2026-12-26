@@ -228,7 +228,7 @@ describe('다음 10권 불러오기', () => {
     );
 
     await user.type(
-      screen.getByRole('textbox', { name: '도서 검색어' }),
+      screen.getByRole('combobox', { name: '도서 검색어' }),
       '{Enter}',
     );
     await waitFor(() => expect(getStates()).toEqual(Array(20).fill('false')));
@@ -330,7 +330,7 @@ describe('다음 10권 불러오기', () => {
       adapter.mockImplementation(respond(settle));
       await user.click(getRetryButton());
       await screen.findByRole('status');
-      const input = screen.getByRole('textbox', { name: '도서 검색어' });
+      const input = screen.getByRole('combobox', { name: '도서 검색어' });
       await user.click(input);
 
       await scrollAwayFromEnd();

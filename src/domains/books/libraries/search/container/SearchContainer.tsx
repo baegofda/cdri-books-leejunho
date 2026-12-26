@@ -12,6 +12,7 @@ import { SEARCH_PARAMS } from '@/domains/books/libraries/search/constants/search
 import { SEARCH_STATUS } from '@/domains/books/libraries/search/constants/searchStatus';
 import useNextPageFocus from '@/domains/books/libraries/search/hooks/useNextPageFocus';
 import useSearchFocus from '@/domains/books/libraries/search/hooks/useSearchFocus';
+import useSearchHistory from '@/domains/books/libraries/search/hooks/useSearchHistory';
 import { getSearchCondition } from '@/domains/books/libraries/search/utils/getSearchCondition';
 import { getSearchStatus } from '@/domains/books/libraries/search/utils/getSearchStatus';
 import { BookList } from '@/domains/books/libraries/shared/components/BookList';
@@ -21,6 +22,8 @@ const SearchContainer = () => {
   const resultHeadingId = useId();
   const { key: locationKey } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { searchHistories, addSearchHistory, deleteSearchHistory } =
+    useSearchHistory();
   const condition = getSearchCondition({ searchParams });
   const {
     data,
@@ -67,6 +70,7 @@ const SearchContainer = () => {
     const isSameAddress = nextParams.toString() === searchParams.toString();
     const isSameCondition = condition.query === query && !condition.target;
 
+    addSearchHistory({ query });
     onSearchFocusRequest({ isNavigating: true });
     setSearchParams(nextParams, { replace: isSameAddress });
 
@@ -74,6 +78,9 @@ const SearchContainer = () => {
       refetch();
     }
   };
+
+  const onSearchHistoryDelete = (query: string) =>
+    deleteSearchHistory({ query });
 
   const handleRetryClick = () => {
     onSearchFocusRequest({ isNavigating: false });
@@ -100,6 +107,8 @@ const SearchContainer = () => {
         <SearchBox
           defaultValue={condition.target ? '' : condition.query}
           key={locationKey}
+          searchHistories={searchHistories}
+          onSearchHistoryDelete={onSearchHistoryDelete}
           onSearchSubmit={handleSearchSubmit}
         />
       </section>
