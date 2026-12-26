@@ -1,9 +1,12 @@
-import type { PropsWithChildren } from 'react';
+import type { PropsWithChildren, ReactNode } from 'react';
 
 import type { Book } from '@/domains/books/api/types';
+import type { FavoriteButtonRenderParams } from '@/domains/books/libraries/shared/components/FavoriteButton';
+import type { DisplayBook } from '@/domains/books/libraries/shared/types/displayBook';
 
 export interface BookListItemProps {
-  book: Book;
+  book: DisplayBook;
+  renderFavoriteButton: (params: FavoriteButtonRenderParams) => ReactNode;
 }
 
 export interface BookListItemTitleProps extends Pick<

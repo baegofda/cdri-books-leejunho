@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useCallback, useId } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 
 import { ErrorState } from '@/core/components/ErrorState';
@@ -11,12 +11,14 @@ import type { BookSearchCondition } from '@/domains/books/api/types';
 import { SearchBox } from '@/domains/books/libraries/search/components/SearchBox';
 import { SEARCH_PARAMS } from '@/domains/books/libraries/search/constants/searchParams';
 import { SEARCH_STATUS } from '@/domains/books/libraries/search/constants/searchStatus';
+import FavoriteButtonContainer from '@/domains/books/libraries/search/container/FavoriteButtonContainer';
 import useNextPageFocus from '@/domains/books/libraries/search/hooks/useNextPageFocus';
 import useSearchFocus from '@/domains/books/libraries/search/hooks/useSearchFocus';
 import useSearchHistory from '@/domains/books/libraries/search/hooks/useSearchHistory';
 import { getSearchCondition } from '@/domains/books/libraries/search/utils/getSearchCondition';
 import { getSearchStatus } from '@/domains/books/libraries/search/utils/getSearchStatus';
 import { BookList } from '@/domains/books/libraries/shared/components/BookList';
+import type { FavoriteButtonRenderParams } from '@/domains/books/libraries/shared/components/FavoriteButton';
 import useInfiniteScroll from '@/domains/books/libraries/shared/hooks/useInfiniteScroll';
 
 const SearchContainer = () => {
@@ -101,6 +103,13 @@ const SearchContainer = () => {
     onNextPageLoad();
   };
 
+  const renderFavoriteButton = useCallback(
+    ({ book, size }: FavoriteButtonRenderParams) => (
+      <FavoriteButtonContainer book={book} size={size} />
+    ),
+    [],
+  );
+
   const shouldShowNextPageLoading = isFetching && hasNextPage;
   const shouldShowNextPageError = isFetchNextPageError && !isFetching;
   const shouldShowCount =
@@ -143,7 +152,12 @@ const SearchContainer = () => {
           </div>
           {status === SEARCH_STATUS.SUCCESS && books && (
             <div className='pt-9'>
-              <BookList books={books} key={locationKey} listRef={listRef}>
+              <BookList
+                books={books}
+                key={locationKey}
+                listRef={listRef}
+                renderFavoriteButton={renderFavoriteButton}
+              >
                 <div ref={endRef}>
                   {shouldShowNextPageLoading && (
                     <div className='flex justify-center py-7.5'>

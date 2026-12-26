@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useId, useState } from 'react';
+import { memo, useId, useState } from 'react';
 
 import { Button } from '@/core/components/Button';
 import { BUTTON_SIZES, BUTTON_VARIANTS } from '@/core/constants/button';
@@ -12,10 +12,11 @@ import {
   BOOK_THUMBNAIL_SIZES,
   BookThumbnail,
 } from '@/domains/books/libraries/shared/components/BookThumbnail';
+import { FAVORITE_BUTTON_SIZES } from '@/domains/books/libraries/shared/components/FavoriteButton';
 import { getBookPrice } from '@/domains/books/libraries/shared/utils/getBookPrice';
 import { getPriceText } from '@/domains/books/libraries/shared/utils/getPriceText';
 
-const BookListItem = ({ book }: BookListItemProps) => {
+const BookListItem = ({ book, renderFavoriteButton }: BookListItemProps) => {
   const titleId = useId();
   const [isExpanded, setIsExpanded] = useState(false);
   const { title, authors, contents, thumbnail, url } = book;
@@ -40,7 +41,7 @@ const BookListItem = ({ book }: BookListItemProps) => {
           : 'flex items-center pt-4 pb-3.75 pl-12',
       )}
     >
-      <div className={clsx('shrink-0', isExpanded ? 'mr-8' : 'mr-12')}>
+      <div className={clsx('relative shrink-0', isExpanded ? 'mr-8' : 'mr-12')}>
         <BookThumbnail
           size={
             isExpanded ? BOOK_THUMBNAIL_SIZES.LARGE : BOOK_THUMBNAIL_SIZES.SMALL
@@ -48,6 +49,19 @@ const BookListItem = ({ book }: BookListItemProps) => {
           thumbnail={thumbnail}
           title={title}
         />
+        <div
+          className={clsx(
+            'absolute',
+            isExpanded ? 'top-2 right-2' : 'top-0 right-0',
+          )}
+        >
+          {renderFavoriteButton({
+            book,
+            size: isExpanded
+              ? FAVORITE_BUTTON_SIZES.LARGE
+              : FAVORITE_BUTTON_SIZES.SMALL,
+          })}
+        </div>
       </div>
       {isExpanded ? (
         <BookListItemDetail contents={contents}>{itemTitle}</BookListItemDetail>
@@ -99,4 +113,4 @@ const BookListItem = ({ book }: BookListItemProps) => {
   );
 };
 
-export default BookListItem;
+export default memo(BookListItem);

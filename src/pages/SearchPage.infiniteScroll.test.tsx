@@ -256,7 +256,7 @@ describe('다음 10권 불러오기', () => {
     expect(getPages({ adapter })).toEqual([1, 2]);
   });
 
-  it('"다시 시도"가 성공하면 새로 붙은 첫 번째 책의 첫 조작 요소로 포커스를 옮깁니다', async () => {
+  it('"다시 시도"가 성공하면 새로 붙은 첫 번째 책의 찜하기 버튼으로 포커스를 옮깁니다', async () => {
     const { adapter, user } = await renderNextPageError();
     const { respond, settleAll } = createPendingResponse();
     adapter.mockImplementation(respond(respondWithPages));
@@ -275,7 +275,9 @@ describe('다음 10권 불러오기', () => {
     const newItem = within(getItems()[10]);
     expect(newItem.getByText('첫째 11')).toBeInTheDocument();
     await waitFor(() =>
-      expect(newItem.getByRole('link', { name: '구매하기' })).toHaveFocus(),
+      expect(
+        newItem.getByRole('button', { name: '첫째 11 찜하기' }),
+      ).toHaveFocus(),
     );
     expect(getPages({ adapter })).toEqual([1, 2, 2]);
   });
@@ -286,9 +288,11 @@ describe('다음 10권 불러오기', () => {
     adapter.mockImplementation(respondWithPages);
     await user.click(getRetryButton());
     await waitFor(() => expect(getItems()).toHaveLength(20));
-    const link = within(getItems()[10]).getByRole('link', { name: '구매하기' });
-    await waitFor(() => expect(link).toHaveFocus());
-    act(() => link.blur());
+    const favoriteButton = within(getItems()[10]).getByRole('button', {
+      name: '첫째 11 찜하기',
+    });
+    await waitFor(() => expect(favoriteButton).toHaveFocus());
+    act(() => favoriteButton.blur());
     const { respond, settleAll } = createPendingResponse();
     adapter.mockImplementation(respond(respondWithPages));
 

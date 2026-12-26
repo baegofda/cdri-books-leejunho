@@ -1,0 +1,36 @@
+import type { KeyboardEvent } from 'react';
+
+import { IconButton } from '@/core/components/IconButton';
+import { KEYBOARD_KEYS } from '@/core/constants/keyboardKeys';
+import { FAVORITE_ICON_SOURCES } from '@/domains/books/libraries/shared/components/FavoriteButton/constants';
+import type { FavoriteButtonProps } from '@/domains/books/libraries/shared/components/FavoriteButton/types';
+
+const FavoriteButton = ({
+  title,
+  size,
+  isFavorite,
+  onClick,
+}: FavoriteButtonProps) => {
+  const { line, fill } = FAVORITE_ICON_SOURCES[size];
+
+  const onRepeatedEnterPrevent = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (!event.repeat || event.key !== KEYBOARD_KEYS.ENTER) return;
+
+    event.preventDefault();
+  };
+
+  return (
+    <IconButton
+      icon={
+        <img alt='' height={size} src={isFavorite ? fill : line} width={size} />
+      }
+      aria-label={`${title} 찜하기`}
+      aria-pressed={isFavorite}
+      iconSize={size}
+      onClick={onClick}
+      onKeyDown={onRepeatedEnterPrevent}
+    />
+  );
+};
+
+export default FavoriteButton;

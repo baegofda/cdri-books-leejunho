@@ -22,15 +22,15 @@ src/
   domains/books/
     api/               constants(검색 조건, 페이지 크기), types, requests, queries
     libraries/
-      search/          container(SearchContainer), components(SearchBox, SearchHistory, DetailSearchPopup), hooks(검색기록 훅, 검색기록 목록 훅, 검색 뒤 포커스 이동 훅, 다음 10권 뒤 포커스 이동 훅, 상세 검색 팝업 훅, effects에 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 바깥 클릭, 팝업의 첫 포커스), constants(주소의 검색 파라미터 이름, 검색 상태, 포커스를 받을 요소의 선택자, 검색기록 최대 개수), types(검색 상태, 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 검색 조건 읽기, 검색기록, 상세 검색 팝업), utils(주소에서 검색 조건 읽기, 검색 상태 판정, 검색기록 저장소, 검색기록 칸의 id, 옆 줄의 삭제 버튼 찾기, 검색 대상 값 판정, Tab 키로 옮겨 갈 요소 찾기)
-      favorites/       container(FavoritesContainer)
-      shared/          components(BookList, BookListItem, BookListItemDetail, BookThumbnail, FavoriteButton, PurchaseLink), hooks(찜하기 목록 훅, 목록 끝 감지 훅, effects에 목록 끝 감지), constants(목록 끝 감지 범위), types(가격 표기, 소개 글의 HTML 엔티티 풀기, 목록 끝 감지), utils(가격 계산, 가격 표기, 책의 key, 소개 글의 HTML 엔티티 풀기)
+      search/          container(SearchContainer, FavoriteButtonContainer), components(SearchBox, SearchHistory, DetailSearchPopup), hooks(검색기록 훅, 검색기록 목록 훅, 검색 뒤 포커스 이동 훅, 다음 10권 뒤 포커스 이동 훅, 상세 검색 팝업 훅, 책 한 권의 찜하기 훅, effects에 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 바깥 클릭, 팝업의 첫 포커스), constants(주소의 검색 파라미터 이름, 검색 상태, 포커스를 받을 요소의 선택자, 검색기록 최대 개수), types(검색 상태, 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 검색 조건 읽기, 검색기록, 상세 검색 팝업, 찜한 책의 key 모음), utils(주소에서 검색 조건 읽기, 검색 상태 판정, 검색기록 저장소, 검색기록 칸의 id, 옆 줄의 삭제 버튼 찾기, 검색 대상 값 판정, Tab 키로 옮겨 갈 요소 찾기, 찜한 책의 key 모음)
+      favorites/       container(FavoritesContainer), hooks(찜하기 목록 훅, 찜 해제 뒤 포커스 이동 훅, effects에 찜 해제 뒤 포커스 이동), constants(한 번에 보여 주는 권수, 찜하기 버튼 선택자), types(찜 해제 뒤 포커스 이동)
+      shared/          components(BookList, BookListItem, BookListItemDetail, BookThumbnail, FavoriteButton, PurchaseLink), hooks(목록 끝 감지 훅, effects에 목록 끝 감지), constants(목록 끝 감지 범위, 책 필드 검사), types(가격 표기, 소개 글의 HTML 엔티티 풀기, 목록 끝 감지, 찜하기, 목록에 보여 주는 책), utils(가격 계산, 가격 표기, 책의 key, 소개 글의 HTML 엔티티 풀기, 찜하기 목록 저장소, 찜 추가와 해제, 책 형태 판정)
   pages/               SearchPage, FavoritesPage, NotFoundPage
 ```
 
 `src/core/`와 `src/domains/`의 컴포넌트는 타입(`types.ts`), 상수(`constants.ts`), 테스트, 하위 컴포넌트처럼 함께 두는 파일이 있으면 폴더를 두고 그 파일들을 함께 넣습니다(예: `src/core/components/Button/Button.tsx`). 타입과 테스트를 컴포넌트와 다른 파일로 두므로, 한 폴더에 나란히 두면 파일이 많아지기 때문입니다. `SearchContainer`처럼 컴포넌트 파일 하나뿐이면 폴더를 만들지 않습니다. `Select.Option`이나 `HeaderMenuLink`처럼 혼자서는 쓰지 않는 작은 부품은 부모 컴포넌트의 폴더에 넣고, `SearchHistory`나 `DetailSearchPopup`처럼 자체 상태와 동작이 있는 컴포넌트는 한 곳에서만 쓰더라도 폴더를 따로 둡니다. 폴더마다 `index.ts`를 두어 폴더 밖에서는 폴더 경로로 가져오고, 같은 폴더 안에서는 파일을 바로 가져옵니다.
 
-`src/core/components/`에는 도메인을 모르는 공용 컴포넌트를 두고, `src/domains/books/libraries/shared/components/`에는 두 화면이 함께 쓰는 책 컴포넌트를 둡니다. `BookList`는 책 배열(`books`), 목록 요소의 ref(`listRef`), 목록 아래에 그릴 것(`children`)을 받아, 검색 결과와 찜한 책이 같은 목록을 씁니다. `FavoriteButton`은 접힌 줄의 썸네일과 펼친 줄의 큰 표지에서 함께 쓰는 찜하기 버튼입니다. 이름과 나누는 기준은 `docs/design.md`에서 확정합니다. 이 앱에는 서버 데이터를 바꾸는 요청이 없으므로 `useMutation`은 쓰지 않습니다.
+`src/core/components/`에는 도메인을 모르는 공용 컴포넌트를 두고, `src/domains/books/libraries/shared/components/`에는 두 화면이 함께 쓰는 책 컴포넌트를 둡니다. `BookList`는 책 배열(`books`), 목록 요소의 ref(`listRef`), 목록 아래에 그릴 것(`children`), 찜하기 버튼을 그리는 함수(`renderFavoriteButton`)를 받아, 검색 결과와 찜한 책이 같은 목록을 씁니다. `FavoriteButton`은 접힌 줄의 썸네일과 펼친 줄의 큰 표지에서 함께 쓰는 찜하기 버튼입니다. 이름과 나누는 기준은 `docs/design.md`에서 확정합니다. 이 앱에는 서버 데이터를 바꾸는 요청이 없으므로 `useMutation`은 쓰지 않습니다.
 
 `src/domains/books/libraries/[feature]/container/`의 컨테이너는 훅으로 데이터와 상태를 읽어 내려 주고, `components/` 폴더의 컴포넌트는 받은 값과 핸들러로 그리는 프레젠테이션입니다. `SearchPage`와 `FavoritesPage`는 컨테이너를 불러 그리기만 합니다. 레이아웃에서는 `Header`가 현재 주소를 읽어 현재 메뉴인지를 `HeaderMenuLink`에 내려 줍니다. props 전달이 2회를 넘으면 `children`이나 렌더 함수로 합성해 줄입니다.
 
@@ -80,7 +80,7 @@ src/
     - 완료 기준: 상세 검색의 완료 기준을 모두 채웁니다.
 11. 찜하기와 내가 찜한 책
     - 만드는 것: 찜하기 목록 훅, 접힌 줄과 펼친 줄의 찜하기 버튼, 찜한 책 목록, 찜하기 버튼을 누른 책의 줄만 다시 렌더링하는 구조
-    - 건드리는 파일: `src/domains/books/libraries/shared/hooks/`, `src/domains/books/libraries/shared/components/`, `src/domains/books/libraries/search/container/`, `src/domains/books/libraries/favorites/container/`
+    - 건드리는 파일: `src/core/constants/`, `src/core/mocks/`, `src/domains/books/libraries/shared/components/`, `src/domains/books/libraries/shared/constants/`, `src/domains/books/libraries/shared/types/`, `src/domains/books/libraries/shared/utils/`, `src/domains/books/libraries/search/container/`, `src/domains/books/libraries/search/hooks/`, `src/domains/books/libraries/search/types/`, `src/domains/books/libraries/search/utils/`, `src/domains/books/libraries/favorites/constants/`, `src/domains/books/libraries/favorites/container/`, `src/domains/books/libraries/favorites/hooks/`, `src/domains/books/libraries/favorites/types/`, `src/pages/`(테스트)
     - 완료 기준: 찜하기와 내가 찜한 책의 완료 기준을 모두 채웁니다. 목록 아래의 "다시 시도"를 누른 뒤 요청이 성공하면 새로 붙은 첫 번째 책의 찜하기 버튼으로 포커스가 옮겨 가는 것도 확인합니다.
 12. 전체 점검
     - 점검하는 것: 렌더링 횟수, 이미지 요청, 키보드 조작, 1024px 이상의 배치, 시안과의 일치. 점검에서 나온 문제는 이 단계에서 고칩니다.
