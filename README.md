@@ -7,7 +7,7 @@
 - Vite, React 19, TypeScript 6 (react-ts 템플릿 기반)
 - React Router 데이터 모드(`createBrowserRouter`) (`src/routes.tsx`에 라우트 정의, 홈 페이지와 없는 경로용 페이지 예시)
 - Tailwind CSS 4 (`@tailwindcss/vite` 플러그인)와 `clsx`
-- TanStack Query 5 (`src/lib/queryClient.ts`의 `QueryClient`를 `App.tsx`에서 연결, devtools 제외)
+- TanStack Query 5 (`src/core/lib/queryClient.ts`의 `QueryClient`를 `App.tsx`에서 연결, devtools 제외)
 - Vitest와 Testing Library (jsdom 환경, 홈 페이지 렌더 예시 테스트)
 - ESLint 10 flat config (`eslint.config.js`)
 - Prettier 설정과 import 정렬, Tailwind 클래스 정렬 플러그인 (`prettier.config.js`)
@@ -41,14 +41,24 @@ claude plugin install monha-frontend@monha --scope project
 ## 폴더 구조
 
 ```text
+public/images/             아이콘과 그림
 src/
-  main.tsx           진입점
-  App.tsx            QueryClientProvider와 RouterProvider 연결
-  routes.tsx         라우트 정의
-  index.css          Tailwind 불러오기
-  pages/             페이지 컴포넌트와 테스트
-  lib/queryClient.ts QueryClient 인스턴스
-  test/setup.ts      테스트 setup
+  main.tsx                 진입점
+  App.tsx                  QueryClientProvider와 RouterProvider 연결
+  routes.tsx               라우트 정의
+  core/                    도메인을 모르는 공용 코드
+    api/                   Axios 인스턴스, 기본 주소, 요청 경로, 쿼리 키
+    components/            공용 컴포넌트
+    constants/             공용 상수
+    lib/queryClient.ts     QueryClient 인스턴스
+    mocks/                 테스트 setup과 테스트 보조 파일
+    styles/globals.css     Tailwind 불러오기, 토큰과 글꼴
+    templates/rootLayout/  헤더를 포함한 레이아웃
+  domains/books/           도서 도메인
+    api/                   요청 함수, 조회 훅, 타입, 상수
+    libraries/search/      도서 검색 화면
+    libraries/favorites/   내가 찜한 책 화면
+  pages/                   라우트와 연결되는 페이지
 ```
 
 ## 명령어
@@ -71,8 +81,8 @@ src/
 - `react-hooks/set-state-in-effect`, `jsx-a11y`의 일부 규칙은 error가 아닌 warn으로 설정돼 있습니다.
 - React 버전은 `eslint.config.js`의 `settings.react.version`에 직접 적습니다. React 메이저 버전을 바꾸면 이 값도 함께 바꿉니다.
 - Prettier의 import 정렬은 외부 라이브러리, `@/` 경로, 상대 경로 순서로 정렬하고 그룹 사이에 빈 줄을 넣습니다. `@/` 경로 별칭은 `tsconfig.app.json`의 `paths`와 `vite.config.ts`의 `resolve.tsconfigPaths`로 설정돼 있고, `@/`는 `src/`를 가리킵니다.
-- `prettier-plugin-tailwindcss`는 `prettier.config.js`의 `tailwindStylesheet`로 `src/index.css`를 읽어 Tailwind 4 기준으로 클래스를 정렬합니다. `clsx` 안의 클래스도 정렬합니다.
-- Vitest 설정은 `vite.config.ts`의 `test` 필드에 있고, 테스트 setup은 `src/test/setup.ts`입니다. 전역 API 대신 `vitest`에서 `describe`, `it`, `expect`를 직접 import합니다.
+- `prettier-plugin-tailwindcss`는 `prettier.config.js`의 `tailwindStylesheet`로 `src/core/styles/globals.css`를 읽어 Tailwind 4 기준으로 클래스를 정렬합니다. `clsx` 안의 클래스도 정렬합니다.
+- Vitest 설정은 `vite.config.ts`의 `test` 필드에 있고, 테스트 setup은 `src/core/mocks/setup.ts`입니다. 전역 API 대신 `vitest`에서 `describe`, `it`, `expect`를 직접 import합니다.
 - TypeScript는 `typescript-eslint`가 지원하는 6.0 버전대로 고정했습니다.
 
 ## 규칙 문서
