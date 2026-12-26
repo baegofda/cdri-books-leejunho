@@ -7,6 +7,7 @@ import { getBookPrice } from '@/domains/books/libraries/shared/utils/getBookPric
 const BookListItem = ({ book }: BookListItemProps) => {
   const { title, authors, thumbnail } = book;
   const { originalPrice, discountPrice } = getBookPrice(book);
+  const authorNames = authors.join(', ');
 
   return (
     <li className='flex items-center border-b border-[#d2d6da] pt-4 pr-4 pb-3.75 pl-12'>
@@ -14,12 +15,18 @@ const BookListItem = ({ book }: BookListItemProps) => {
         <BookThumbnail thumbnail={thumbnail} title={title} />
       </div>
       <div className='mr-auto flex max-w-102 min-w-0 items-center gap-4'>
-        <strong className='truncate text-title-3 leading-6.5 text-text-primary'>
+        <strong
+          className='truncate text-title-3 leading-6.5 text-text-primary'
+          title={title}
+        >
           {title}
         </strong>
         {authors.length > 0 && (
-          <p className='max-w-30 shrink-0 truncate text-body-2 leading-5.5 text-text-secondary'>
-            {authors.join(', ')}
+          <p
+            className='max-w-max shrink-0 grow basis-30 truncate text-body-2 leading-5.5 text-text-secondary'
+            title={authorNames}
+          >
+            {authorNames}
           </p>
         )}
       </div>
