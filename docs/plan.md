@@ -21,9 +21,9 @@ src/
   domains/books/
     api/               constants(검색 조건, 페이지 크기), types, requests, queries
     libraries/
-      search/          container(SearchContainer), components(SearchBox, SearchHistory, DetailSearchPopup), hooks(검색기록 훅, 검색 뒤 포커스 이동 훅, effects에 검색 뒤 포커스 이동, 바깥 클릭), constants(주소의 검색 파라미터 이름, 검색 상태), types(검색 상태, 검색 뒤 포커스 이동), utils(주소에서 검색 조건 읽기, 검색 상태 판정)
+      search/          container(SearchContainer), components(SearchBox, SearchHistory, DetailSearchPopup), hooks(검색기록 훅, 검색 뒤 포커스 이동 훅, effects에 검색 뒤 포커스 이동, 바깥 클릭), constants(주소의 검색 파라미터 이름, 검색 상태), types(검색 상태, 검색 뒤 포커스 이동, 검색 조건 읽기), utils(주소에서 검색 조건 읽기, 검색 상태 판정)
       favorites/       container(FavoritesContainer)
-      shared/          components(BookList, BookListItem, BookListItemDetail, BookThumbnail, FavoriteButton, PurchaseLink), hooks(찜하기 목록 훅, effects에 스크롤 감지), utils(가격 계산, 책의 key)
+      shared/          components(BookList, BookListItem, BookListItemDetail, BookThumbnail, FavoriteButton, PurchaseLink), hooks(찜하기 목록 훅, effects에 스크롤 감지), types(가격 표기, 소개 글의 HTML 엔티티 풀기), utils(가격 계산, 가격 표기, 책의 key, 소개 글의 HTML 엔티티 풀기)
   pages/               SearchPage, FavoritesPage, NotFoundPage
 ```
 
@@ -56,15 +56,15 @@ src/
 5. 책 목록
    - 만드는 것: 첫 10권을 보여 줄 접힌 줄 목록(`BookList`, `BookListItem`, `BookThumbnail`), 가격 계산, `isbn`과 `datetime`을 합친 책의 key, 표지 지연 로딩, 미리 잡아 두는 표지 자리 크기, 표지가 없거나 받지 못했을 때의 대체 영역
    - 건드리는 파일: `src/domains/books/libraries/shared/components/`, `src/domains/books/libraries/shared/utils/`, 표지의 `onError`를 허용하는 `eslint.config.js`
-   - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 접힌 줄의 표시 항목(표지, 제목, 저자, 가격, "구매하기", "상세보기"), 여러 저자의 쉼표 표기, 빈 저자 자리와 표지 대체 영역, 접힌 줄의 가격(할인가가 있으면 할인가, 없으면 원가)을 채웁니다. 이 단계에서는 목록이 화면에 연결되지 않으므로 가격 계산과 표지 대체 영역은 테스트로 확인하고, 화면에서 보는 항목은 다음 단계에서 목록을 연결한 뒤 확인합니다.
+   - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 접힌 줄의 표시 항목(표지, 제목, 저자, 가격, "구매하기", "상세보기"), 여러 저자의 쉼표 표기, 빈 저자 자리와 표지 대체 영역, 접힌 줄의 가격(할인가가 있으면 할인가, 없으면 원가), 접힌 줄의 긴 제목과 저자가 말줄임표로 줄고 마우스를 올리면 전체 글자가 보이는 것을 채웁니다. 이 단계에서는 목록이 화면에 연결되지 않으므로 가격 계산과 표지 대체 영역은 테스트로 확인하고, 화면에서 보는 항목은 다음 단계에서 목록을 연결한 뒤 확인합니다.
 6. 전체 검색
    - 만드는 것: 검색 API 훅 `useBookSearchQuery`의 화면 연결, 검색창, URL의 검색 조건, 입력하는 동안에는 요청하지 않고 Enter로 실행하는 검색, 로딩과 오류 상태, 검색과 "다시 시도" 뒤의 포커스 이동, 책 목록 연결, 스크롤바 자리 비우기
    - 건드리는 파일: `src/domains/books/libraries/search/`, `src/core/styles/globals.css`, `src/core/mocks/`, `src/pages/`(테스트)
    - 완료 기준: 전체 검색의 완료 기준을 채웁니다. 공백만 입력하고 Enter를 눌렀을 때 검색기록이 그대로인지는 검색기록을 만드는 단계에서 확인합니다. 검색 결과 목록과 상세보기의 완료 기준 가운데 건수의 천 단위 쉼표를 채우고, 책 목록 단계의 항목 가운데 화면에서 보는 것을 확인합니다.
 7. 상세보기와 구매하기
-   - 만드는 것: 펼친 줄, 새 탭 링크
-   - 건드리는 파일: `src/domains/books/libraries/shared/components/`
-   - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 "상세보기"로 펼친 줄을 열고 닫는 것, 두 줄을 함께 열어 두고 새로 검색하면 접힌 줄로 시작하는 것, 할인가가 있는 책과 없는 책의 펼친 줄 가격, 빈 소개 글, "구매하기"의 새 탭 이동을 채웁니다.
+   - 만드는 것: 펼친 줄, 소개 글의 HTML 엔티티 풀기, 새 탭 링크, `Button`의 클래스를 `getButtonClassName`으로 빼서 버튼과 링크가 모양을 함께 쓰게 하는 변경
+   - 건드리는 파일: `src/core/components/Button/`, `src/domains/books/libraries/shared/components/`, `src/domains/books/libraries/shared/types/`, `src/domains/books/libraries/shared/utils/`, `src/domains/books/libraries/search/container/`, `src/pages/`(테스트)
+   - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 "상세보기"로 펼친 줄을 열고 닫는 것, 펼친 줄에 제목과 저자가 보이는 것, 두 줄을 함께 열어 두고 새로 검색하면 접힌 줄로 시작하는 것, 같은 검색어로 다시 Enter를 눌러도 모두 접힌 줄로 시작하는 것, 뒤로 가기와 앞으로 가기로 돌아와도 모두 접힌 줄인 것, 키보드로 "상세보기"를 눌러도 포커스가 그 버튼에 남는 것, 할인가가 있는 책과 없는 책의 펼친 줄 가격, 펼친 줄의 긴 제목과 저자가 말줄임표로 줄고 마우스를 올리면 전체 글자가 보이는 것, 빈 소개 글, 소개 글의 HTML 엔티티가 원래 글자로 보이는 것, 이스케이프되지 않은 `<`와 그 뒤의 글이 그대로 보이는 것, "구매하기"의 새 탭 이동을 채웁니다.
 8. 다음 10권 불러오기
    - 만드는 것: 스크롤 감지 훅, 다음 페이지 로딩과 오류 상태
    - 건드리는 파일: `src/domains/books/libraries/shared/hooks/effects/`, `src/domains/books/api/queries/`, `src/domains/books/libraries/shared/components/`, `src/domains/books/libraries/search/container/`

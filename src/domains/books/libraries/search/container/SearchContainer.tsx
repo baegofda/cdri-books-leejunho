@@ -92,7 +92,7 @@ const SearchContainer = () => {
           </div>
           {status === SEARCH_STATUS.SUCCESS && books && (
             <div className='pt-9'>
-              <BookList books={books} />
+              <BookList books={books} key={locationKey} />
             </div>
           )}
           {shouldShowNoData && (

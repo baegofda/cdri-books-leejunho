@@ -7,13 +7,20 @@ export type ButtonVariant =
 
 export type ButtonSize = (typeof BUTTON_SIZES)[keyof typeof BUTTON_SIZES];
 
-export interface ButtonProps extends Omit<
-  ButtonHTMLAttributes<HTMLButtonElement>,
-  'children' | 'className' | 'style'
-> {
-  label: string;
+export interface ButtonStyleParams {
   variant: ButtonVariant;
   size: ButtonSize;
-  icon?: ReactNode;
   isFullWidth?: boolean;
+  hasIcon?: boolean;
+}
+
+export interface ButtonProps
+  extends
+    Omit<
+      ButtonHTMLAttributes<HTMLButtonElement>,
+      'children' | 'className' | 'style'
+    >,
+    Omit<ButtonStyleParams, 'hasIcon'> {
+  label: string;
+  icon?: ReactNode;
 }

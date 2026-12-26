@@ -1,5 +1,11 @@
 import { onlineManager } from '@tanstack/react-query';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   type AxiosResponse,
@@ -492,7 +498,7 @@ describe('접힌 줄', () => {
     expect(item.getByText('김, 이')).toBeInTheDocument();
     expect(item.getByText('13,500원')).toBeInTheDocument();
     expect(item.queryByText('15,000원')).not.toBeInTheDocument();
-    expect(item.getByRole('button', { name: '구매하기' })).toBeInTheDocument();
+    expect(item.getByRole('link', { name: '구매하기' })).toBeInTheDocument();
     expect(item.getByRole('button', { name: '상세보기' })).toBeInTheDocument();
   });
 
@@ -520,7 +526,7 @@ describe('접힌 줄', () => {
     });
 
     expect(item.getByText('15,000원')).toBeInTheDocument();
-    expect(item.queryByText('무라카미 하루키')).not.toBeInTheDocument();
+    expect(item.getByText('노르웨이의 숲').nextElementSibling).toBeNull();
     expect(
       item.queryByRole('img', { name: '노르웨이의 숲' }),
     ).not.toBeInTheDocument();
@@ -542,5 +548,218 @@ describe('접힌 줄', () => {
     expect(await screen.findAllByRole('listitem')).toHaveLength(2);
     expect(consoleError).not.toHaveBeenCalled();
     consoleError.mockRestore();
+  });
+});
+
+describe('상세보기와 구매하기', () => {
+  const DETAIL_NAME = '상세보기';
+  const CONTENTS = '첫째 줄\n둘째 줄';
+  const SHARED_BOOK = createBook({ title: '함께 있는 책', isbn: 'shared' });
+
+  const getDetailButtons = () =>
+    screen.getAllByRole('button', { name: DETAIL_NAME });
+
+  const getExpandedStates = () =>
+    getDetailButtons().map((button) => button.getAttribute('aria-expanded'));
+
+  const renderBooks = async (documents: ReturnType<typeof createBook>[]) => {
+    stubKakaoAdapter(respondWithBooks(documents, documents.length));
+    const router = renderRoutes({ initialEntries: ['/search?query=첫째'] });
+    await screen.findAllByRole('listitem');
+
+    return { router, user: userEvent.setup() };
+  };
+
+  const renderExpandedBook = async (
+    overrides: Parameters<typeof createBook>[0],
+  ) => {
+    const { user } = await renderBooks([createBook(overrides)]);
+    await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
+
+    return within(screen.getByRole('listitem'));
+  };
+
+  it('누른 줄만 펼치고 두 줄을 함께 열 수 있으며 다시 누르면 접습니다', async () => {
+    const { user } = await renderBooks(
+      createBooks(3).map((book, index) => ({
+        ...book,
+        contents: `소개 ${index + 1}`,
+      })),
+    );
+    const [first, second] = getDetailButtons();
+    expect(getExpandedStates()).toEqual(['false', 'false', 'false']);
+
+    await user.click(first);
+    await user.click(second);
+
+    expect(getExpandedStates()).toEqual(['true', 'true', 'false']);
+    expect(screen.getByText('소개 1')).toBeInTheDocument();
+    expect(screen.getByText('소개 2')).toBeInTheDocument();
+    expect(screen.queryByText('소개 3')).not.toBeInTheDocument();
+
+    await user.click(first);
+
+    expect(getExpandedStates()).toEqual(['false', 'true', 'false']);
+    expect(screen.queryByText('소개 1')).not.toBeInTheDocument();
+  });
+
+  it('키보드로 열고 닫아도 "상세보기"에 포커스가 남고 펼친 줄에서는 "구매하기"보다 먼저 갑니다', async () => {
+    const { user } = await renderBooks([createBook()]);
+    const button = screen.getByRole('button', { name: DETAIL_NAME });
+    const onBlur = vi.fn();
+    button.addEventListener('blur', onBlur);
+    screen.getByRole('link', { name: '구매하기' }).focus();
+    await user.tab();
+    expect(button).toHaveFocus();
+
+    await user.keyboard('{Enter}');
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+
+    await user.keyboard(' ');
+    expect(button).toHaveFocus();
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+
+    await user.keyboard('{Enter}');
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.tab();
+    expect(screen.getByRole('link', { name: '구매하기' })).toHaveFocus();
+  });
+
+  it('할인가가 있으면 취소선이 있는 원가와 할인가를 보여 줍니다', async () => {
+    const item = await renderExpandedBook({ price: 15000, sale_price: 13500 });
+
+    expect(item.getByText('원가')).toBeInTheDocument();
+    expect(item.getByText('15,000원')).toHaveStyle({
+      textDecoration: 'line-through',
+    });
+    expect(item.getByText('할인가')).toBeInTheDocument();
+    expect(item.getByText('13,500원')).toBeInTheDocument();
+  });
+
+  it('할인가가 없으면 취소선이 없는 원가만 보여 줍니다', async () => {
+    const item = await renderExpandedBook({ price: 15000, sale_price: -1 });
+
+    expect(item.getByText('원가')).toBeInTheDocument();
+    expect(item.getByText('15,000원')).not.toHaveStyle({
+      textDecoration: 'line-through',
+    });
+    expect(item.queryByText('할인가')).not.toBeInTheDocument();
+  });
+
+  it('펼친 줄에 큰 표지, 제목과 저자의 전체 글자, 소개 글을 보여 줍니다', async () => {
+    const item = await renderExpandedBook({
+      authors: ['김', '이'],
+      contents: CONTENTS,
+    });
+
+    const cover = item.getByRole('img', { name: '노르웨이의 숲' });
+    expect(cover).toHaveAttribute('width', '210');
+    expect(cover).toHaveAttribute('height', '280');
+    const title = item.getByText('노르웨이의 숲');
+    expect(title.tagName).toBe('STRONG');
+    expect(title).toHaveAttribute('title', '노르웨이의 숲');
+    expect(item.getByText('김, 이')).toHaveAttribute('title', '김, 이');
+    expect(item.getByText('책 소개').tagName).toBe('STRONG');
+    expect(item.getByText(/첫째 줄/).textContent).toBe(CONTENTS);
+  });
+
+  it('소개 글의 HTML 엔티티를 원래 글자로 보여 줍니다', async () => {
+    const item = await renderExpandedBook({
+      contents: '&lt;어둠의 저편&gt; 이후 JavaScript &amp; jQuery',
+    });
+
+    expect(
+      item.getByText('<어둠의 저편> 이후 JavaScript & jQuery'),
+    ).toBeVisible();
+  });
+
+  it('소개 글과 저자가 비어 있으면 그 자리를 뺍니다', async () => {
+    const item = await renderExpandedBook({ contents: '', authors: [] });
+
+    expect(item.queryByText('책 소개')).not.toBeInTheDocument();
+    expect(item.getByText('노르웨이의 숲').nextElementSibling).toBeNull();
+  });
+
+  it('받지 못한 표지는 펼친 줄에서도 대체 영역으로 남습니다', async () => {
+    const { user } = await renderBooks([createBook()]);
+    fireEvent.error(screen.getByRole('img', { name: '노르웨이의 숲' }));
+
+    await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
+
+    expect(
+      screen.queryByRole('img', { name: '노르웨이의 숲' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('접힌 줄과 펼친 줄의 "구매하기"는 그 책의 주소를 새 탭으로 여는 링크입니다', async () => {
+    const url = 'https://search.daum.net/search?w=bookpage&bookId=1';
+    const { user } = await renderBooks([createBook({ url })]);
+    const expectPurchaseLink = () => {
+      const link = screen.getByRole('link', { name: '구매하기' });
+      expect(link).toHaveAttribute('href', url);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(link).toHaveAccessibleDescription('노르웨이의 숲');
+    };
+
+    expectPurchaseLink();
+    const button = screen.getByRole('button', { name: DETAIL_NAME });
+    expect(button).toHaveAccessibleDescription('노르웨이의 숲');
+    await user.click(button);
+    expectPurchaseLink();
+    expect(button).toHaveAccessibleDescription('노르웨이의 숲');
+  });
+
+  it('같은 책이 있는 캐시된 결과로 새로 검색하면 접힌 줄로 시작합니다', async () => {
+    const { user } = await renderBooks([SHARED_BOOK]);
+    await search('둘째');
+    await waitFor(() => expect(getCountText('1')).toHaveFocus());
+    await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
+    expect(getExpandedStates()).toEqual(['true']);
+
+    await search('첫째');
+
+    await waitFor(() => expect(getCountText('1')).toHaveFocus());
+    expect(getInput()).toHaveValue('첫째');
+    expect(getExpandedStates()).toEqual(['false']);
+  });
+
+  it('같은 검색어로 다시 Enter를 누르면 접힌 줄로 시작합니다', async () => {
+    const { user } = await renderBooks([SHARED_BOOK]);
+    await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
+    expect(getExpandedStates()).toEqual(['true']);
+
+    await search('첫째');
+
+    await waitFor(() => expect(getExpandedStates()).toEqual(['false']));
+  });
+
+  it('뒤로 가거나 앞으로 가면 접힌 줄로 시작합니다', async () => {
+    const { router, user } = await renderBooks([SHARED_BOOK]);
+    await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
+    await search('둘째');
+    await waitFor(() => expect(getCountText('1')).toHaveFocus());
+    await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
+    expect(getExpandedStates()).toEqual(['true']);
+
+    await act(() => router.navigate(-1));
+    expect(getInput()).toHaveValue('첫째');
+    expect(getExpandedStates()).toEqual(['false']);
+
+    await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
+    await act(() => router.navigate(1));
+    expect(getInput()).toHaveValue('둘째');
+    expect(getExpandedStates()).toEqual(['false']);
+  });
+
+  it('다른 메뉴에 갔다가 돌아오면 접힌 줄로 시작합니다', async () => {
+    const { router, user } = await renderBooks([SHARED_BOOK]);
+    await user.click(screen.getByRole('button', { name: DETAIL_NAME }));
+
+    await user.click(screen.getByRole('link', { name: '내가 찜한 책' }));
+    await act(() => router.navigate(-1));
+
+    expect(getExpandedStates()).toEqual(['false']);
   });
 });
