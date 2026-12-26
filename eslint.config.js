@@ -77,7 +77,10 @@ export default defineConfig([
       'jsx-a11y/interactive-supports-focus': 'warn',
       'jsx-a11y/no-autofocus': 'warn',
       'jsx-a11y/label-has-associated-control': 'warn',
-      'jsx-a11y/no-noninteractive-element-interactions': 'warn',
+      'jsx-a11y/no-noninteractive-element-interactions': [
+        'warn',
+        { img: ['onError', 'onLoad'] },
+      ],
       'jsx-a11y/no-noninteractive-element-to-interactive-role': 'warn',
       'jsx-a11y/role-supports-aria-props': 'warn',
       'react-refresh/only-export-components': [
