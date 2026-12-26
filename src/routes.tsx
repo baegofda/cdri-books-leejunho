@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 
-import AppLayout from '@/components/layout/AppLayout/AppLayout';
-import { ROUTE_PATHS } from '@/constants/routePaths';
+import { ROUTE_PATHS } from '@/core/constants/routePaths';
+import { AppLayout } from '@/core/templates/rootLayout';
 import FavoritesPage from '@/pages/FavoritesPage';
 import NotFoundPage from '@/pages/NotFoundPage';
 import SearchPage from '@/pages/SearchPage';

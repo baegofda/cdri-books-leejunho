@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 
-import PageTitle from '@/components/common/PageTitle/PageTitle';
-import { ROUTE_PATHS } from '@/constants/routePaths';
+import { PageTitle } from '@/core/components/PageTitle';
+import { ROUTE_PATHS } from '@/core/constants/routePaths';
 
 const NotFoundPage = () => {
   return (

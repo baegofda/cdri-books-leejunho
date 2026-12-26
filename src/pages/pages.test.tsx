@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import { renderRoutes } from '@/test/renderRoutes';
+import { renderRoutes } from '@/core/mocks/renderRoutes';
 
 describe('pages', () => {
   it.each([

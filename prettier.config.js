@@ -6,7 +6,7 @@ const config = {
   singleQuote: true,
   jsxSingleQuote: true,
   trailingComma: 'all',
-  tailwindStylesheet: './src/index.css',
+  tailwindStylesheet: './src/core/styles/globals.css',
   tailwindFunctions: ['clsx'],
   plugins: [
     '@trivago/prettier-plugin-sort-imports',

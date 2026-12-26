@@ -1,0 +1,20 @@
+import useSelectContext from '@/core/components/Select/hooks/useSelectContext';
+import type { SelectListProps } from '@/core/components/Select/types';
+
+const SelectList = ({ children }: SelectListProps) => {
+  const { 'aria-label': ariaLabel, listId, isOpen } = useSelectContext();
+
+  return (
+    <div
+      aria-label={ariaLabel}
+      className='absolute top-full z-10 mt-1.5 w-full bg-palette-white shadow-[0_0_4px_0_#00000040]'
+      hidden={!isOpen}
+      id={listId}
+      role='listbox'
+    >
+      {children}
+    </div>
+  );
+};
+
+export default SelectList;

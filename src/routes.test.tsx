@@ -1,7 +1,7 @@
 import { act, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { renderRoutes } from '@/test/renderRoutes';
+import { renderRoutes } from '@/core/mocks/renderRoutes';
 
 const getPathname = ({ state }: ReturnType<typeof renderRoutes>) =>
   state.location.pathname;
