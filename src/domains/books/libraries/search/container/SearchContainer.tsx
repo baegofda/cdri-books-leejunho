@@ -1,16 +1,120 @@
+import { useId } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
+
+import { ErrorState } from '@/core/components/ErrorState';
 import { NoData } from '@/core/components/NoData';
 import { PageTitle } from '@/core/components/PageTitle';
 import { SearchCountText } from '@/core/components/SearchCountText';
+import { Spinner } from '@/core/components/Spinner';
+import { useBookSearchQuery } from '@/domains/books/api/queries';
+import { SearchBox } from '@/domains/books/libraries/search/components/SearchBox';
+import { SEARCH_PARAMS } from '@/domains/books/libraries/search/constants/searchParams';
+import { SEARCH_STATUS } from '@/domains/books/libraries/search/constants/searchStatus';
+import useSearchFocus from '@/domains/books/libraries/search/hooks/useSearchFocus';
+import { getSearchCondition } from '@/domains/books/libraries/search/utils/getSearchCondition';
+import { getSearchStatus } from '@/domains/books/libraries/search/utils/getSearchStatus';
+import { BookList } from '@/domains/books/libraries/shared/components/BookList';
 
 const SearchContainer = () => {
+  const resultHeadingId = useId();
+  const { key: locationKey } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const condition = getSearchCondition(searchParams);
+  const { data, isError, errorUpdateCount, refetch } =
+    useBookSearchQuery(condition);
+  const books = data?.pages.flatMap(({ documents }) => documents);
+  const firstPage = data?.pages[0];
+  const totalCount = firstPage?.meta.total_count ?? 0;
+  const status = getSearchStatus({
+    query: condition.query,
+    bookCount: books?.length,
+    isError,
+  });
+  const { resultRef, countRef, messageRef, onSearchFocusRequest } =
+    useSearchFocus({
+      locationKey,
+      status,
+      errorCount: errorUpdateCount,
+    });
+
+  const handleSearchSubmit = (query: string) => {
+    const nextParams = new URLSearchParams({ [SEARCH_PARAMS.QUERY]: query });
+    const isSameAddress = nextParams.toString() === searchParams.toString();
+    const isSameCondition = condition.query === query && !condition.target;
+
+    onSearchFocusRequest({ isNavigating: true });
+    setSearchParams(nextParams, { replace: isSameAddress });
+
+    if (isSameCondition && status === SEARCH_STATUS.FAIL) {
+      refetch();
+    }
+  };
+
+  const handleRetryClick = () => {
+    onSearchFocusRequest({ isNavigating: false });
+    refetch();
+  };
+
+  const shouldShowCount =
+    status !== SEARCH_STATUS.LOADING && status !== SEARCH_STATUS.FAIL;
+  const shouldShowNoData =
+    status === SEARCH_STATUS.IDLE || status === SEARCH_STATUS.EMPTY;
+
   return (
     <>
       <PageTitle>도서 검색</PageTitle>
-      <div className='pt-25.75'>
-        <SearchCountText count={0} label='도서 검색 결과' />
-      </div>
-      <div className='flex justify-center pt-30'>
-        <NoData message='검색된 결과가 없습니다.' />
+      <section className='pt-7'>
+        <h2 className='sr-only'>검색어 입력</h2>
+        <SearchBox
+          defaultValue={condition.target ? '' : condition.query}
+          key={locationKey}
+          onSearchSubmit={handleSearchSubmit}
+        />
+      </section>
+      <div className='pt-6.25'>
+        <section
+          aria-labelledby={resultHeadingId}
+          className='outline-none'
+          ref={resultRef}
+          tabIndex={-1}
+        >
+          <h2 className='sr-only' id={resultHeadingId}>
+            검색 결과
+          </h2>
+          <div className='h-6'>
+            {shouldShowCount && (
+              <SearchCountText
+                count={totalCount}
+                label='도서 검색 결과'
+                ref={countRef}
+              />
+            )}
+          </div>
+          {status === SEARCH_STATUS.SUCCESS && books && (
+            <div className='pt-9'>
+              <BookList books={books} />
+            </div>
+          )}
+          {shouldShowNoData && (
+            <div className='flex justify-center pt-30'>
+              <NoData message='검색된 결과가 없습니다.' />
+            </div>
+          )}
+          {status === SEARCH_STATUS.LOADING && (
+            <div className='flex justify-center pt-30'>
+              <Spinner message='검색 중입니다.' />
+            </div>
+          )}
+          {status === SEARCH_STATUS.FAIL && (
+            <div className='flex justify-center pt-30'>
+              <ErrorState
+                message='검색 결과를 불러오지 못했습니다.'
+                messageRef={messageRef}
+                onRetryClick={handleRetryClick}
+              />
+            </div>
+          )}
+        </section>
       </div>
     </>
   );

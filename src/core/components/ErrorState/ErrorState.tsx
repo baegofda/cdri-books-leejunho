@@ -11,7 +11,7 @@ const ErrorState = ({
   return (
     <div className='flex flex-col items-center gap-6'>
       <p
-        className='rounded-sm text-caption text-text-secondary focus-outline-wide'
+        className='text-caption text-text-secondary outline-none'
         ref={messageRef}
         role={messageRole}
         tabIndex={-1}

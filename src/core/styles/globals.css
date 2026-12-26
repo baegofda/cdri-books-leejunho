@@ -1,16 +1,15 @@
 @import 'tailwindcss';
 
+@layer base {
+  :root {
+    scrollbar-gutter: stable;
+  }
+}
+
 @utility focus-outline {
   &:focus-visible {
     outline: 2px solid var(--color-palette-primary);
     outline-offset: 2px;
-  }
-}
-
-@utility focus-outline-wide {
-  &:focus-visible {
-    outline: 2px solid var(--color-palette-primary);
-    outline-offset: 4px;
   }
 }
 

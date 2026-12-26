@@ -21,9 +21,9 @@ src/
   domains/books/
     api/               constants(검색 조건, 페이지 크기), types, requests, queries
     libraries/
-      search/          container(SearchContainer), components(SearchBox, SearchHistory, DetailSearchPopup), hooks(검색기록 훅, effects에 바깥 클릭)
+      search/          container(SearchContainer), components(SearchBox, SearchHistory, DetailSearchPopup), hooks(검색기록 훅, 검색 뒤 포커스 이동 훅, effects에 검색 뒤 포커스 이동, 바깥 클릭), constants(주소의 검색 파라미터 이름, 검색 상태), types(검색 상태, 검색 뒤 포커스 이동), utils(주소에서 검색 조건 읽기, 검색 상태 판정)
       favorites/       container(FavoritesContainer)
-      shared/          components(BookList, BookListItem, BookListItemDetail, BookThumbnail, FavoriteButton, PurchaseLink), hooks(찜하기 목록 훅, effects에 스크롤 감지), utils(가격 계산)
+      shared/          components(BookList, BookListItem, BookListItemDetail, BookThumbnail, FavoriteButton, PurchaseLink), hooks(찜하기 목록 훅, effects에 스크롤 감지), utils(가격 계산, 책의 key)
   pages/               SearchPage, FavoritesPage, NotFoundPage
 ```
 
@@ -53,35 +53,39 @@ src/
    - 만드는 것: Axios 의존성, 기본 주소, 인증 헤더, 제한 시간을 설정한 Axios 인스턴스, 응답 타입, 요청 함수, 검색 훅, 캐시 설정, 상태 코드에 따른 재시도 설정, 오프라인에서도 요청을 보내 실패로 처리하는 `networkMode` 설정, 탭에 돌아올 때 다시 요청하지 않는 `refetchOnWindowFocus` 설정
    - 건드리는 파일: `package.json`, `pnpm-lock.yaml`, `src/core/lib/`, `src/core/api/`, `src/core/constants/`, `src/core/mocks/`, `src/domains/books/api/`
    - 완료 기준: 조건별 요청 파라미터, 인증 헤더, 제한 시간, 상태 코드가 있는 오류와 네트워크 오류를 바꾸지 않고 Axios 오류 그대로 넘기는 것, 4xx와 5xx의 재시도 차이를 테스트로 확인했습니다. 할인가가 없는 책의 `sale_price` 값과 `isbn`이 비어 있는 책이 있는지를 실제 응답으로 확인했고, `docs/spec.md`의 결정과 다르면 `docs/spec.md`를 고쳤습니다.
-5. 전체 검색과 결과 목록
-   - 만드는 것: 검색창, URL의 검색 조건, 입력하는 동안에는 요청하지 않고 Enter로 실행하는 검색, 첫 10권의 접힌 줄 목록, 가격 계산, 로딩과 오류 상태, 표지 지연 로딩, 미리 잡아 두는 표지 자리 크기
-   - 건드리는 파일: `src/domains/books/libraries/search/`, `src/domains/books/libraries/shared/components/`, `src/domains/books/libraries/shared/utils/`
-   - 완료 기준: 전체 검색의 완료 기준을 채웁니다. 공백만 입력하고 Enter를 눌렀을 때 검색기록이 그대로인지는 검색기록을 만드는 단계에서 확인합니다. 검색 결과 목록과 상세보기의 완료 기준 가운데 건수의 천 단위 쉼표, 접힌 줄의 표시 항목(표지, 제목, 저자, 가격, "구매하기", "상세보기"), 여러 저자의 쉼표 표기, 빈 저자 자리와 표지 대체 영역, 접힌 줄의 가격(할인가가 있으면 할인가, 없으면 원가)도 채웁니다.
-6. 상세보기와 구매하기
+5. 책 목록
+   - 만드는 것: 첫 10권을 보여 줄 접힌 줄 목록(`BookList`, `BookListItem`, `BookThumbnail`), 가격 계산, `isbn`과 `datetime`을 합친 책의 key, 표지 지연 로딩, 미리 잡아 두는 표지 자리 크기, 표지가 없거나 받지 못했을 때의 대체 영역
+   - 건드리는 파일: `src/domains/books/libraries/shared/components/`, `src/domains/books/libraries/shared/utils/`, 표지의 `onError`를 허용하는 `eslint.config.js`
+   - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 접힌 줄의 표시 항목(표지, 제목, 저자, 가격, "구매하기", "상세보기"), 여러 저자의 쉼표 표기, 빈 저자 자리와 표지 대체 영역, 접힌 줄의 가격(할인가가 있으면 할인가, 없으면 원가)을 채웁니다. 이 단계에서는 목록이 화면에 연결되지 않으므로 가격 계산과 표지 대체 영역은 테스트로 확인하고, 화면에서 보는 항목은 다음 단계에서 목록을 연결한 뒤 확인합니다.
+6. 전체 검색
+   - 만드는 것: 검색 API 훅 `useBookSearchQuery`의 화면 연결, 검색창, URL의 검색 조건, 입력하는 동안에는 요청하지 않고 Enter로 실행하는 검색, 로딩과 오류 상태, 검색과 "다시 시도" 뒤의 포커스 이동, 책 목록 연결, 스크롤바 자리 비우기
+   - 건드리는 파일: `src/domains/books/libraries/search/`, `src/core/styles/globals.css`, `src/core/mocks/`, `src/pages/`(테스트)
+   - 완료 기준: 전체 검색의 완료 기준을 채웁니다. 공백만 입력하고 Enter를 눌렀을 때 검색기록이 그대로인지는 검색기록을 만드는 단계에서 확인합니다. 검색 결과 목록과 상세보기의 완료 기준 가운데 건수의 천 단위 쉼표를 채우고, 책 목록 단계의 항목 가운데 화면에서 보는 것을 확인합니다.
+7. 상세보기와 구매하기
    - 만드는 것: 펼친 줄, 새 탭 링크
    - 건드리는 파일: `src/domains/books/libraries/shared/components/`
    - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 "상세보기"로 펼친 줄을 열고 닫는 것, 두 줄을 함께 열어 두고 새로 검색하면 접힌 줄로 시작하는 것, 할인가가 있는 책과 없는 책의 펼친 줄 가격, 빈 소개 글, "구매하기"의 새 탭 이동을 채웁니다.
-7. 다음 10권 불러오기
+8. 다음 10권 불러오기
    - 만드는 것: 스크롤 감지 훅, 다음 페이지 로딩과 오류 상태
    - 건드리는 파일: `src/domains/books/libraries/shared/hooks/effects/`, `src/domains/books/api/queries/`, `src/domains/books/libraries/shared/components/`, `src/domains/books/libraries/search/container/`
-   - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 다음 10권이 이어지고 펼친 줄이 유지되는 것, 마지막 페이지 이후 요청하지 않는 것, 50페이지 상한, 다음 10권 요청이 실패해도 기존 목록이 남고 "다시 시도"로 이어 불러오는 것, 목록 아래의 "다시 시도"를 누른 뒤의 포커스 위치를 채웁니다.
-8. 검색기록
+   - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 다음 10권이 이어지고 펼친 줄이 유지되는 것, 마지막 페이지 이후 요청하지 않는 것, 50페이지 상한, 다음 10권 요청이 실패해도 기존 목록이 남고 "다시 시도"로 이어 불러오는 것, 목록 아래의 "다시 시도"를 누른 뒤의 포커스 위치를 채웁니다. 목록의 key가 `isbn`과 출간일을 합친 값이라 같은 책이 두 번 오면 key가 겹칩니다. 이어 붙인 목록에 `isbn`과 출간일이 모두 같은 책이 다시 나오는지 실제 응답으로 확인하고, 나오면 목록의 key가 겹치지 않게 처리합니다.
+9. 검색기록
    - 만드는 것: `localStorage` 저장 도구, 검색기록 훅과 목록, 위아래 화살표, Enter, Escape 키 조작
    - 건드리는 파일: `src/core/utils/`, `src/domains/books/libraries/search/hooks/`, `src/domains/books/libraries/search/components/`, `src/domains/books/libraries/search/container/`
    - 완료 기준: 검색기록의 완료 기준을 모두 채웁니다.
-9. 상세 검색
-   - 만드는 것: 팝업, 조건 셀렉트, 전체 검색과의 상호 초기화
-   - 건드리는 파일: `src/domains/books/libraries/search/components/`, `src/domains/books/libraries/search/hooks/effects/`, `src/domains/books/libraries/search/container/`
-   - 완료 기준: 상세 검색의 완료 기준을 모두 채웁니다.
-10. 찜하기와 내가 찜한 책
+10. 상세 검색
+    - 만드는 것: 팝업, 조건 셀렉트, 전체 검색과의 상호 초기화
+    - 건드리는 파일: `src/domains/books/libraries/search/components/`, `src/domains/books/libraries/search/hooks/effects/`, `src/domains/books/libraries/search/container/`
+    - 완료 기준: 상세 검색의 완료 기준을 모두 채웁니다.
+11. 찜하기와 내가 찜한 책
     - 만드는 것: 찜하기 목록 훅, 접힌 줄과 펼친 줄의 찜하기 버튼, 찜한 책 목록, 찜하기 버튼을 누른 책의 줄만 다시 렌더링하는 구조
     - 건드리는 파일: `src/domains/books/libraries/shared/hooks/`, `src/domains/books/libraries/shared/components/`, `src/domains/books/libraries/search/container/`, `src/domains/books/libraries/favorites/container/`
     - 완료 기준: 찜하기와 내가 찜한 책의 완료 기준을 모두 채웁니다.
-11. 전체 점검
+12. 전체 점검
     - 점검하는 것: 렌더링 횟수, 이미지 요청, 키보드 조작, 1024px 이상의 배치, 시안과의 일치. 점검에서 나온 문제는 이 단계에서 고칩니다.
     - 건드리는 파일: 점검에서 문제가 나온 `src/`의 파일
     - 완료 기준: 공통과 성능의 완료 기준을 모두 채웁니다.
-12. 문서와 제출
+13. 문서와 제출
     - 만드는 것: 템플릿 설명을 대신하는 과제용 `README.md`. 라이브러리 선택 이유에 Axios를 추가한 이유와 상태 관리 라이브러리를 쓰지 않은 이유를 적습니다.
     - 건드리는 파일: `README.md`
     - 완료 기준: 제출의 완료 기준을 모두 채웁니다.

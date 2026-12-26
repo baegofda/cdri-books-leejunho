@@ -3,7 +3,7 @@ import type { SearchCountTextProps } from '@/core/components/SearchCountText/typ
 const SearchCountText = ({ label, count, ref }: SearchCountTextProps) => {
   return (
     <p
-      className='flex w-fit gap-4 rounded-sm text-caption leading-6 text-text-primary focus-outline-wide'
+      className='flex gap-4 text-caption leading-6 text-text-primary outline-none'
       ref={ref}
       tabIndex={-1}
     >
