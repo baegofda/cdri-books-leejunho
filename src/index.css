@@ -1,5 +1,19 @@
 @import 'tailwindcss';
 
+@utility focus-outline {
+  &:focus-visible {
+    outline: 2px solid var(--color-palette-primary);
+    outline-offset: 2px;
+  }
+}
+
+@utility focus-outline-wide {
+  &:focus-visible {
+    outline: 2px solid var(--color-palette-primary);
+    outline-offset: 4px;
+  }
+}
+
 @theme {
   --color-palette-primary: #4880ee;
   --color-palette-red: #e84118;
@@ -13,35 +27,35 @@
 
   --font-sans: 'Noto Sans KR', sans-serif;
 
-  --text-title-1: 24px;
-  --text-title-1--line-height: 24px;
+  --text-title-1: 1.5rem;
+  --text-title-1--line-height: 1.5rem;
   --text-title-1--font-weight: 700;
 
-  --text-title-2: 22px;
-  --text-title-2--line-height: 24px;
+  --text-title-2: 1.375rem;
+  --text-title-2--line-height: 1.5rem;
   --text-title-2--font-weight: 700;
 
-  --text-title-3: 18px;
-  --text-title-3--line-height: 18px;
+  --text-title-3: 1.125rem;
+  --text-title-3--line-height: 1.125rem;
   --text-title-3--font-weight: 700;
 
-  --text-body-1: 20px;
-  --text-body-1--line-height: 20px;
+  --text-body-1: 1.25rem;
+  --text-body-1--line-height: 1.25rem;
   --text-body-1--font-weight: 500;
 
-  --text-body-2: 14px;
-  --text-body-2--line-height: 14px;
+  --text-body-2: 0.875rem;
+  --text-body-2--line-height: 0.875rem;
   --text-body-2--font-weight: 500;
 
-  --text-body-2-b: 14px;
-  --text-body-2-b--line-height: 14px;
+  --text-body-2-b: 0.875rem;
+  --text-body-2-b--line-height: 0.875rem;
   --text-body-2-b--font-weight: 700;
 
-  --text-caption: 16px;
-  --text-caption--line-height: 16px;
+  --text-caption: 1rem;
+  --text-caption--line-height: 1rem;
   --text-caption--font-weight: 500;
 
-  --text-small: 10px;
-  --text-small--line-height: 10px;
+  --text-small: 0.625rem;
+  --text-small--line-height: 0.625rem;
   --text-small--font-weight: 500;
 }

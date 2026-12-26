@@ -1,7 +1,7 @@
 import { matchPath, useLocation } from 'react-router';
 
 import logo from '@/assets/logo.svg';
-import HeaderMenuLink from '@/components/layout/HeaderMenuLink';
+import HeaderMenuLink from '@/components/layout/Header/HeaderMenuLink';
 import { HEADER_MENUS } from '@/constants/headerMenus';
 
 const Header = () => {

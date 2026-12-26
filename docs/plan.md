@@ -14,14 +14,16 @@ src/
   hooks/effects/       스크롤 감지, 바깥 클릭처럼 useEffect가 필요한 훅
   hooks/               찜하기 목록, 검색기록 훅
   components/common/   PageTitle, Button, IconButton, TextInput, Select, SearchCountText, NoData, ErrorState, Spinner
-  components/layout/   AppLayout, Header, HeaderMenuLink
+  components/layout/   AppLayout, Header(HeaderMenuLink 포함)
   components/book/     BookList, BookListItem, BookListItemDetail, BookThumbnail, FavoriteButton, PurchaseLink
   components/search/   SearchBox, SearchHistory, DetailSearchPopup
-  constants/           주소 경로, 헤더 메뉴, 검색 조건, 저장 키, 페이지 크기
+  constants/           주소 경로, 헤더 메뉴, 버튼과 입력창의 종류와 크기, 키보드 키, 글자 크기 단위, 검색 조건, 저장 키, 페이지 크기
   types/               API 응답과 책 타입
   utils/               저장소 읽기와 쓰기, 가격 계산
   pages/               SearchPage, FavoritesPage, NotFoundPage
 ```
+
+`src/components/`는 컴포넌트마다 폴더를 두어 컴포넌트, 타입(`*.types.ts`), 테스트 파일을 함께 넣습니다(예: `src/components/common/Button/Button.tsx`). 타입과 테스트를 컴포넌트와 다른 파일로 두므로, 한 폴더에 나란히 두면 파일이 많아지기 때문입니다. `Select.Option`이나 `HeaderMenuLink`처럼 혼자서는 쓰지 않는 작은 부품은 부모 컴포넌트의 폴더에 넣고, `SearchHistory`나 `DetailSearchPopup`처럼 자체 상태와 동작이 있는 컴포넌트는 한 곳에서만 쓰더라도 폴더를 따로 둡니다. `index.ts`는 만들지 않고 파일을 바로 가져옵니다.
 
 `components/common/`과 `components/book/`은 두 화면이 함께 쓰는 공용 컴포넌트 후보입니다. `BookList`는 책 배열과 다음 묶음을 불러오는 함수를 받아, 검색 결과와 찜한 책이 같은 목록을 씁니다. `FavoriteButton`은 접힌 줄의 썸네일과 펼친 줄의 큰 표지에서 함께 쓰는 찜하기 버튼입니다. 이름과 나누는 기준은 `docs/design.md`에서 확정합니다. 이 앱에는 서버 데이터를 바꾸는 요청이 없으므로 `useMutation`은 쓰지 않습니다.
 
@@ -41,7 +43,7 @@ src/
    - 완료 기준: 두 메뉴로 화면을 오갈 수 있고, 헤더가 1920px, 1024px, 1920px보다 넓은 창에서 `docs/design.md`의 배치와 같습니다. 예시 홈 화면과 그 테스트는 없습니다. `/`로 들어오면 `/search`로 옮겨지고, 뒤로 가기를 눌러도 `/`로 돌아오지 않습니다.
 3. 공용 컴포넌트
    - 만드는 것: `Button`, `IconButton`, `TextInput`, `Select`, `SearchCountText`, `NoData`, `ErrorState`, `Spinner`, `NoData`를 쓰는 도서 검색 화면의 초기 화면과 내가 찜한 책 화면의 빈 화면, 없는 주소 화면의 안내 내용(`PageTitle`로 그리는 "페이지를 찾을 수 없습니다." 문구와 도서 검색 화면으로 가는 링크)
-   - 건드리는 파일: `src/components/common/`, `src/pages/`
+   - 건드리는 파일: `src/components/common/`, `src/pages/`, `src/constants/`, `src/index.css`, `src/components/layout/`
    - 완료 기준: 컴포넌트마다 상태별 모습이 `docs/design.md`와 같고, 버튼과 입력창, 셀렉트는 키보드로 조작할 수 있으며 접근 가능한 이름이 있다는 것을 테스트로 확인했습니다. 두 화면의 빈 상태가 1920px, 1024px, 1920px보다 넓은 창에서 `docs/design.md`의 배치와 같습니다. 없는 주소로 들어가면 "페이지를 찾을 수 없습니다." 문구와 도서 검색 화면으로 가는 링크가 보입니다.
 4. 카카오 책 검색 API 연동
    - 만드는 것: Axios 의존성, 기본 주소와 인증 헤더를 설정한 Axios 인스턴스, Axios 오류를 앱의 오류 형태로 바꾸는 응답 인터셉터, 응답 타입, 요청 함수, 검색 훅, 캐시 설정, 상태 코드에 따른 재시도 설정, 오프라인에서도 요청을 보내 실패로 처리하는 `networkMode` 설정
