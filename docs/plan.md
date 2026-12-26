@@ -13,17 +13,19 @@ src/
   hooks/queries/       React Query 훅
   hooks/effects/       스크롤 감지, 바깥 클릭처럼 useEffect가 필요한 훅
   hooks/               찜하기 목록, 검색기록 훅
-  components/common/   Button, IconButton, TextInput, Select, SearchCountText, NoData, ErrorState, Spinner
-  components/layout/   AppLayout, Header
+  components/common/   PageTitle, Button, IconButton, TextInput, Select, SearchCountText, NoData, ErrorState, Spinner
+  components/layout/   AppLayout, Header, HeaderMenuLink
   components/book/     BookList, BookListItem, BookListItemDetail, BookThumbnail, FavoriteButton, PurchaseLink
   components/search/   SearchBox, SearchHistory, DetailSearchPopup
-  constants/           검색 조건, 저장 키, 페이지 크기
+  constants/           주소 경로, 헤더 메뉴, 검색 조건, 저장 키, 페이지 크기
   types/               API 응답과 책 타입
   utils/               저장소 읽기와 쓰기, 가격 계산
   pages/               SearchPage, FavoritesPage, NotFoundPage
 ```
 
 `components/common/`과 `components/book/`은 두 화면이 함께 쓰는 공용 컴포넌트 후보입니다. `BookList`는 책 배열과 다음 묶음을 불러오는 함수를 받아, 검색 결과와 찜한 책이 같은 목록을 씁니다. `FavoriteButton`은 접힌 줄의 썸네일과 펼친 줄의 큰 표지에서 함께 쓰는 찜하기 버튼입니다. 이름과 나누는 기준은 `docs/design.md`에서 확정합니다. 이 앱에는 서버 데이터를 바꾸는 요청이 없으므로 `useMutation`은 쓰지 않습니다.
+
+`src/pages/`의 페이지는 컨테이너로서 훅으로 데이터와 상태를 읽어 내려 주고, `src/components/`는 받은 값과 핸들러로 그리는 프레젠테이션입니다. 레이아웃에서는 `Header`가 현재 주소를 읽어 현재 메뉴인지를 `HeaderMenuLink`에 내려 줍니다. props 전달이 2회를 넘으면 `children`이나 렌더 함수로 합성해 줄입니다.
 
 ## 구현 순서
 
@@ -34,13 +36,13 @@ src/
    - 건드리는 파일: `docs/design.md`
    - 완료 기준: 두 화면과 상세 검색 팝업의 모든 값이 시안 값 또는 직접 정한 값으로 적혀 있고, 1024px에서의 헤더 여백이 정해져 있습니다. 검색기록의 키보드 조작은 키마다 포커스 위치와 접근성 속성이 적혀 있습니다. 검색 결과 영역, 건수 문구, 실패 안내 문구는 포커스가 있을 때의 모습이 적혀 있습니다.
 2. 기반과 공통 레이아웃
-   - 만드는 것: 토큰, 글꼴, 헤더, 두 화면의 라우트(`/search`, `/favorites`)와 `/`에서 `/search`로 보내는 이동, 없는 주소를 옮기지 않고 `NotFoundPage`로 받는 라우트, `NotFoundPage`를 포함해 헤더 아래가 비어 있는 세 화면의 틀
-   - 건드리는 파일: `src/index.css`, `src/routes.tsx`, `src/pages/`, `src/components/layout/`, `index.html`과 `package.json`의 이름
-   - 완료 기준: 두 메뉴로 화면을 오갈 수 있고, 헤더가 1920px에서 시안과 같고, 1024px과 1920px보다 넓은 창에서 `docs/design.md`의 배치와 같습니다. 예시 홈 화면과 그 테스트는 없습니다. `/`로 들어오면 `/search`로 옮겨지고, 뒤로 가기를 눌러도 `/`로 돌아오지 않습니다.
+   - 만드는 것: 토큰, 글꼴, 헤더, 두 화면의 라우트(`/search`, `/favorites`)와 `/`에서 `/search`로 보내는 이동, 없는 주소를 옮기지 않고 `NotFoundPage`로 받는 라우트, 화면의 제목(`h1`)을 그리는 공용 컴포넌트 `PageTitle`, 헤더 아래에 `PageTitle`만 있는 도서 검색과 내가 찜한 책 화면의 틀, 헤더 아래가 비어 있는 `NotFoundPage`의 틀
+   - 건드리는 파일: `src/index.css`, `src/routes.tsx`, `src/pages/`, `src/components/layout/`, `src/components/common/`, `src/constants/`, `index.html`과 `package.json`의 이름
+   - 완료 기준: 두 메뉴로 화면을 오갈 수 있고, 헤더가 1920px, 1024px, 1920px보다 넓은 창에서 `docs/design.md`의 배치와 같습니다. 예시 홈 화면과 그 테스트는 없습니다. `/`로 들어오면 `/search`로 옮겨지고, 뒤로 가기를 눌러도 `/`로 돌아오지 않습니다.
 3. 공용 컴포넌트
-   - 만드는 것: `Button`, `IconButton`, `TextInput`, `Select`, `SearchCountText`, `NoData`, `ErrorState`, `Spinner`, `NoData`를 쓰는 도서 검색 화면의 초기 화면과 내가 찜한 책 화면의 빈 화면, 없는 주소 화면의 안내 내용("페이지를 찾을 수 없습니다." 문구와 도서 검색 화면으로 가는 링크)
+   - 만드는 것: `Button`, `IconButton`, `TextInput`, `Select`, `SearchCountText`, `NoData`, `ErrorState`, `Spinner`, `NoData`를 쓰는 도서 검색 화면의 초기 화면과 내가 찜한 책 화면의 빈 화면, 없는 주소 화면의 안내 내용(`PageTitle`로 그리는 "페이지를 찾을 수 없습니다." 문구와 도서 검색 화면으로 가는 링크)
    - 건드리는 파일: `src/components/common/`, `src/pages/`
-   - 완료 기준: 컴포넌트마다 상태별 모습이 `docs/design.md`와 같고, 버튼과 입력창, 셀렉트는 키보드로 조작할 수 있으며 접근 가능한 이름이 있다는 것을 테스트로 확인했습니다. 두 화면의 빈 상태가 1920px에서 시안과 같고, 1024px과 1920px보다 넓은 창에서 `docs/design.md`의 배치와 같습니다. 없는 주소로 들어가면 "페이지를 찾을 수 없습니다." 문구와 도서 검색 화면으로 가는 링크가 보입니다.
+   - 완료 기준: 컴포넌트마다 상태별 모습이 `docs/design.md`와 같고, 버튼과 입력창, 셀렉트는 키보드로 조작할 수 있으며 접근 가능한 이름이 있다는 것을 테스트로 확인했습니다. 두 화면의 빈 상태가 1920px, 1024px, 1920px보다 넓은 창에서 `docs/design.md`의 배치와 같습니다. 없는 주소로 들어가면 "페이지를 찾을 수 없습니다." 문구와 도서 검색 화면으로 가는 링크가 보입니다.
 4. 카카오 책 검색 API 연동
    - 만드는 것: Axios 의존성, 기본 주소와 인증 헤더를 설정한 Axios 인스턴스, Axios 오류를 앱의 오류 형태로 바꾸는 응답 인터셉터, 응답 타입, 요청 함수, 검색 훅, 캐시 설정, 상태 코드에 따른 재시도 설정, 오프라인에서도 요청을 보내 실패로 처리하는 `networkMode` 설정
    - 건드리는 파일: `package.json`, `pnpm-lock.yaml`, `src/lib/`, `src/api/`, `src/types/`, `src/constants/`, `src/hooks/queries/`
@@ -55,15 +57,15 @@ src/
    - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 "상세보기"로 펼친 줄을 열고 닫는 것, 두 줄을 함께 열어 두고 새로 검색하면 접힌 줄로 시작하는 것, 할인가가 있는 책과 없는 책의 펼친 줄 가격, 빈 소개 글, "구매하기"의 새 탭 이동을 채웁니다.
 7. 다음 10권 불러오기
    - 만드는 것: 스크롤 감지 훅, 다음 페이지 로딩과 오류 상태
-   - 건드리는 파일: `src/hooks/effects/`, `src/hooks/queries/`, `src/components/book/`
+   - 건드리는 파일: `src/hooks/effects/`, `src/hooks/queries/`, `src/components/book/`, `src/pages/`
    - 완료 기준: 검색 결과 목록과 상세보기의 완료 기준 가운데 다음 10권이 이어지고 펼친 줄이 유지되는 것, 마지막 페이지 이후 요청하지 않는 것, 50페이지 상한, 다음 10권 요청이 실패해도 기존 목록이 남고 "다시 시도"로 이어 불러오는 것, 목록 아래의 "다시 시도"를 누른 뒤의 포커스 위치를 채웁니다.
 8. 검색기록
    - 만드는 것: `localStorage` 저장 도구, 검색기록 훅과 목록, 위아래 화살표, Enter, Escape 키 조작
-   - 건드리는 파일: `src/utils/`, `src/hooks/`, `src/components/search/`
+   - 건드리는 파일: `src/utils/`, `src/hooks/`, `src/components/search/`, `src/pages/`
    - 완료 기준: 검색기록의 완료 기준을 모두 채웁니다.
 9. 상세 검색
    - 만드는 것: 팝업, 조건 셀렉트, 전체 검색과의 상호 초기화
-   - 건드리는 파일: `src/components/search/`, `src/hooks/effects/`
+   - 건드리는 파일: `src/components/search/`, `src/hooks/effects/`, `src/pages/`
    - 완료 기준: 상세 검색의 완료 기준을 모두 채웁니다.
 10. 찜하기와 내가 찜한 책
     - 만드는 것: 찜하기 목록 훅, 접힌 줄과 펼친 줄의 찜하기 버튼, 찜한 책 목록, 찜하기 버튼을 누른 책의 줄만 다시 렌더링하는 구조
