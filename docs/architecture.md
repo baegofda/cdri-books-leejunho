@@ -26,7 +26,7 @@
 
 ### 도서 검색 (`/search`)
 
-`pages/SearchPage.tsx` → `search/container/SearchContainer.tsx`
+`pages/SearchPage/SearchPage.tsx` → `search/container/SearchContainer.tsx`
 
 | 컨테이너가 쓰는 것                      | 이어지는 컴포넌트와 훅                                                                |
 | --------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -40,7 +40,7 @@
 
 ### 내가 찜한 책 (`/favorites`)
 
-`pages/FavoritesPage.tsx` → `favorites/container/FavoritesContainer.tsx`
+`pages/FavoritesPage/FavoritesPage.tsx` → `favorites/container/FavoritesContainer.tsx`
 
 - `useFavorites`로 저장한 목록을 읽어 `BookList`에 넘깁니다. API는 부르지 않습니다.
 - 보여 줄 권수는 `visibleCount` 상태이고 `useInfiniteScroll`이 늘립니다.
@@ -116,7 +116,7 @@
 `pnpm test`로 실행합니다. 환경은 `vite.config.ts`의 `jsdom`입니다.
 
 - 컴포넌트와 유틸의 테스트는 대상 파일 옆에 둡니다.
-- 화면 동작은 `src/pages/`에 기능별 파일로 나눕니다(전체 검색, 상세 검색, 검색기록, 무한 스크롤, 찜하기, 저장 실패, 렌더링 횟수).
+- 화면 동작은 `src/pages/`의 페이지별 폴더에 둡니다. `SearchPage/`는 기능별 파일(전체 검색, 상세 검색, 검색기록, 무한 스크롤, 찜하기, 저장 실패)로 나눕니다. 여러 화면을 함께 확인하는 테스트(`pages.test.tsx`, 렌더링 횟수를 세는 `favoriteRendering.test.tsx`)는 `src/pages/`에 바로 둡니다.
 - 모의 응답과 보조 함수는 `src/core/mocks/`에 있습니다. `setup.ts`가 `IntersectionObserver`와 API 키를 대신 넣고, 테스트마다 화면과 `localStorage`를 비웁니다.
 
 | 필요한 것           | 가져다 쓸 것 (`src/core/mocks/`)                                                                                                                              |
