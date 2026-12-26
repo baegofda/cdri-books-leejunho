@@ -22,7 +22,7 @@ src/
   domains/books/
     api/               constants(검색 조건, 페이지 크기), types, requests, queries
     libraries/
-      search/          container(SearchContainer), components(SearchBox, SearchHistory, DetailSearchPopup), hooks(검색기록 훅, 검색기록 목록 훅, 검색 뒤 포커스 이동 훅, 다음 10권 뒤 포커스 이동 훅, effects에 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 바깥 클릭), constants(주소의 검색 파라미터 이름, 검색 상태, 포커스를 받을 요소의 선택자, 검색기록 최대 개수), types(검색 상태, 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 검색 조건 읽기, 검색기록), utils(주소에서 검색 조건 읽기, 검색 상태 판정, 검색기록 저장소, 검색기록 칸의 id, 옆 줄의 삭제 버튼 찾기)
+      search/          container(SearchContainer), components(SearchBox, SearchHistory, DetailSearchPopup), hooks(검색기록 훅, 검색기록 목록 훅, 검색 뒤 포커스 이동 훅, 다음 10권 뒤 포커스 이동 훅, 상세 검색 팝업 훅, effects에 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 바깥 클릭, 팝업의 첫 포커스), constants(주소의 검색 파라미터 이름, 검색 상태, 포커스를 받을 요소의 선택자, 검색기록 최대 개수), types(검색 상태, 검색 뒤 포커스 이동, 다음 10권 뒤 포커스 이동, 검색 조건 읽기, 검색기록, 상세 검색 팝업), utils(주소에서 검색 조건 읽기, 검색 상태 판정, 검색기록 저장소, 검색기록 칸의 id, 옆 줄의 삭제 버튼 찾기, 검색 대상 값 판정, Tab 키로 옮겨 갈 요소 찾기)
       favorites/       container(FavoritesContainer)
       shared/          components(BookList, BookListItem, BookListItemDetail, BookThumbnail, FavoriteButton, PurchaseLink), hooks(찜하기 목록 훅, 목록 끝 감지 훅, effects에 목록 끝 감지), constants(목록 끝 감지 범위), types(가격 표기, 소개 글의 HTML 엔티티 풀기, 목록 끝 감지), utils(가격 계산, 가격 표기, 책의 key, 소개 글의 HTML 엔티티 풀기)
   pages/               SearchPage, FavoritesPage, NotFoundPage
@@ -76,7 +76,7 @@ src/
    - 완료 기준: 검색기록의 완료 기준을 모두 채웁니다.
 10. 상세 검색
     - 만드는 것: 팝업, 조건 셀렉트, 전체 검색과의 상호 초기화
-    - 건드리는 파일: `src/domains/books/libraries/search/components/`, `src/domains/books/libraries/search/hooks/effects/`, `src/domains/books/libraries/search/container/`
+    - 건드리는 파일: `src/core/constants/`, `src/core/mocks/`, `src/domains/books/libraries/search/components/`, `src/domains/books/libraries/search/constants/`, `src/domains/books/libraries/search/container/`, `src/domains/books/libraries/search/hooks/`, `src/domains/books/libraries/search/types/`, `src/domains/books/libraries/search/utils/`, `src/pages/`(테스트)
     - 완료 기준: 상세 검색의 완료 기준을 모두 채웁니다.
 11. 찜하기와 내가 찜한 책
     - 만드는 것: 찜하기 목록 훅, 접힌 줄과 펼친 줄의 찜하기 버튼, 찜한 책 목록, 찜하기 버튼을 누른 책의 줄만 다시 렌더링하는 구조

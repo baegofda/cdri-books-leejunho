@@ -6,4 +6,5 @@ export const KEYBOARD_KEYS = {
   HOME: 'Home',
   END: 'End',
   ESCAPE: 'Escape',
+  TAB: 'Tab',
 } as const;

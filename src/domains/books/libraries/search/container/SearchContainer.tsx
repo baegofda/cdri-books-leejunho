@@ -7,6 +7,7 @@ import { PageTitle } from '@/core/components/PageTitle';
 import { SearchCountText } from '@/core/components/SearchCountText';
 import { Spinner } from '@/core/components/Spinner';
 import { useBookSearchQuery } from '@/domains/books/api/queries';
+import type { BookSearchCondition } from '@/domains/books/api/types';
 import { SearchBox } from '@/domains/books/libraries/search/components/SearchBox';
 import { SEARCH_PARAMS } from '@/domains/books/libraries/search/constants/searchParams';
 import { SEARCH_STATUS } from '@/domains/books/libraries/search/constants/searchStatus';
@@ -65,18 +66,26 @@ const SearchContainer = () => {
     onLoadMore: onNextPageLoad,
   });
 
-  const handleSearchSubmit = (query: string) => {
-    const nextParams = new URLSearchParams({ [SEARCH_PARAMS.QUERY]: query });
+  const handleConditionSubmit = ({ query, target }: BookSearchCondition) => {
+    const nextParams = new URLSearchParams({
+      [SEARCH_PARAMS.QUERY]: query,
+      ...(target && { [SEARCH_PARAMS.TARGET]: target }),
+    });
     const isSameAddress = nextParams.toString() === searchParams.toString();
-    const isSameCondition = condition.query === query && !condition.target;
+    const isSameCondition =
+      condition.query === query && condition.target === target;
 
-    addSearchHistory({ query });
     onSearchFocusRequest({ isNavigating: true });
     setSearchParams(nextParams, { replace: isSameAddress });
 
     if (isSameCondition && status === SEARCH_STATUS.FAIL) {
       refetch();
     }
+  };
+
+  const handleSearchSubmit = (query: string) => {
+    addSearchHistory({ query });
+    handleConditionSubmit({ query });
   };
 
   const onSearchHistoryDelete = (query: string) =>
@@ -105,9 +114,10 @@ const SearchContainer = () => {
       <section className='pt-7'>
         <h2 className='sr-only'>검색어 입력</h2>
         <SearchBox
-          defaultValue={condition.target ? '' : condition.query}
+          condition={condition}
           key={locationKey}
           searchHistories={searchHistories}
+          onDetailSearchSubmit={handleConditionSubmit}
           onSearchHistoryDelete={onSearchHistoryDelete}
           onSearchSubmit={handleSearchSubmit}
         />
