@@ -6,6 +6,11 @@ export interface OutsideMouseDownEffectParams {
   onOutsideMouseDown: () => void;
 }
 
+export interface PageScrollbarPointParams extends Pick<
+  MouseEvent,
+  'clientX' | 'clientY'
+> {}
+
 export interface InitialFocusEffectParams {
   elementRef: RefObject<HTMLElement | null>;
 }

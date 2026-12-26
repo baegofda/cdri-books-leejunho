@@ -8,9 +8,9 @@ const BookListItemDetailPrice = ({
   const hasDiscount = discountPrice !== undefined;
 
   return (
-    <dl className='flex flex-col gap-3 pr-1 text-title-3 text-text-primary'>
-      <div className='flex items-center justify-end gap-2'>
-        <dt className='text-small text-text-subtitle'>원가</dt>
+    <dl className='grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-3 pr-1 text-title-3 text-text-primary'>
+      <div className='contents'>
+        <dt className='justify-self-end text-small text-text-subtitle'>원가</dt>
         <dd>
           {hasDiscount ? (
             <s className='block leading-6.5 font-[350]'>
@@ -22,8 +22,10 @@ const BookListItemDetailPrice = ({
         </dd>
       </div>
       {hasDiscount && (
-        <div className='flex items-center justify-end gap-2'>
-          <dt className='text-small text-text-subtitle'>할인가</dt>
+        <div className='contents'>
+          <dt className='justify-self-end text-small text-text-subtitle'>
+            할인가
+          </dt>
           <dd>{getPriceText({ price: discountPrice })}</dd>
         </div>
       )}

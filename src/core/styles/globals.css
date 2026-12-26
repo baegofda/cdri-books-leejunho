@@ -3,6 +3,7 @@
 @layer base {
   :root {
     scrollbar-gutter: stable;
+    @apply antialiased;
   }
 }
 

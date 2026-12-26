@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpStatusCode } from 'axios';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   getDetailCloseButton,
@@ -53,6 +53,19 @@ const renderOpenPopup = async (
   return rendered;
 };
 
+const setPageSize = ({
+  scrollWidth,
+  scrollHeight,
+}: Pick<Element, 'scrollWidth' | 'scrollHeight'>) => {
+  const { documentElement } = document;
+  vi.spyOn(documentElement, 'clientWidth', 'get').mockReturnValue(1425);
+  vi.spyOn(documentElement, 'clientHeight', 'get').mockReturnValue(885);
+  vi.spyOn(documentElement, 'scrollWidth', 'get').mockReturnValue(scrollWidth);
+  vi.spyOn(documentElement, 'scrollHeight', 'get').mockReturnValue(
+    scrollHeight,
+  );
+};
+
 const getRequestedConditions = ({
   adapter,
 }: Pick<ReturnType<typeof renderSearch>, 'adapter'>) =>
@@ -82,6 +95,10 @@ const expectClosed = () => {
 };
 
 describe('상세 검색 팝업', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('"상세검색"을 누르면 "제목"과 빈 입력창이 있는 팝업을 열고 입력창에 포커스를 둡니다', async () => {
     const { user } = renderSearch();
     expectClosed();
@@ -170,6 +187,47 @@ describe('상세 검색 팝업', () => {
     expect(getInput()).toHaveFocus();
     expect(screen.getByRole('listitem')).toBeInTheDocument();
     expect(adapter).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['세로', { clientX: 1433, clientY: 400 }],
+    ['가로', { clientX: 400, clientY: 893 }],
+  ])(
+    '페이지의 %s 스크롤바를 누르면 조건 목록이 열려 있어도 팝업, 검색어, 조건이 남습니다',
+    async (_, point) => {
+      const { user } = await renderOpenPopup();
+      await user.type(getDetailInput(), '민음사');
+      await user.click(getTargetSelect());
+      await user.click(screen.getByRole('option', { name: '출판사' }));
+      await user.click(getTargetSelect());
+      setPageSize({ scrollWidth: 1600, scrollHeight: 2000 });
+
+      fireEvent.mouseDown(document.documentElement, point);
+
+      expect(getDetailPopup()).toBeVisible();
+      expect(getDetailInput()).toHaveValue('민음사');
+      expect(getTargetSelect()).toHaveTextContent('출판사');
+    },
+  );
+
+  it.each([
+    [
+      '스크롤바 옆의 본문',
+      { scrollWidth: 1600, scrollHeight: 2000 },
+      { clientX: 1424, clientY: 884 },
+    ],
+    [
+      '스크롤바 없이 비워 둔 자리',
+      { scrollWidth: 1425, scrollHeight: 885 },
+      { clientX: 1433, clientY: 400 },
+    ],
+  ])('%s를 누르면 팝업을 닫습니다', async (_, pageSize, point) => {
+    await renderOpenPopup();
+    setPageSize(pageSize);
+
+    fireEvent.mouseDown(document.documentElement, point);
+
+    expectClosed();
   });
 
   it('"상세검색"을 감싼 여백을 누르면 닫습니다', async () => {
