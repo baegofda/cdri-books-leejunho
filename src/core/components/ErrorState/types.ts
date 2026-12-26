@@ -6,5 +6,6 @@ export interface ErrorStateProps {
   message: string;
   messageRole?: Extract<AriaRole, 'alert'>;
   messageRef?: ComponentPropsWithRef<'p'>['ref'];
+  retryButtonRef?: ButtonProps['ref'];
   onRetryClick: NonNullable<ButtonProps['onClick']>;
 }

@@ -6,6 +6,7 @@ const ErrorState = ({
   message,
   messageRole,
   messageRef,
+  retryButtonRef,
   onRetryClick,
 }: ErrorStateProps) => {
   return (
@@ -20,6 +21,7 @@ const ErrorState = ({
       </p>
       <Button
         label='다시 시도'
+        ref={retryButtonRef}
         size={BUTTON_SIZES.H_48}
         variant={BUTTON_VARIANTS.PRIMARY}
         onClick={onRetryClick}

@@ -7,11 +7,7 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import {
-  type AxiosResponse,
-  HttpStatusCode,
-  type InternalAxiosRequestConfig,
-} from 'axios';
+import { HttpStatusCode } from 'axios';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -23,7 +19,9 @@ import {
   resolveWith,
   stubKakaoAdapter,
 } from '@/core/mocks/kakaoAdapter';
+import { createPendingResponse } from '@/core/mocks/pendingResponse';
 import { renderRoutes } from '@/core/mocks/renderRoutes';
+import { waitForIdle } from '@/core/mocks/waitForIdle';
 
 const createBooks = (count: number) =>
   Array.from({ length: count }, (_, index) =>
@@ -32,25 +30,6 @@ const createBooks = (count: number) =>
 
 const respondWithBooks = (documents = createBooks(10), totalCount = 1234) =>
   resolveWith(createSearchResponse({ documents, totalCount }));
-
-const createPendingResponse = () => {
-  const settlers: (() => void)[] = [];
-  const respond =
-    (settle: (config: InternalAxiosRequestConfig) => Promise<AxiosResponse>) =>
-    (config: InternalAxiosRequestConfig) =>
-      new Promise<AxiosResponse>((resolve, reject) => {
-        settlers.push(() => {
-          settle(config).then(resolve, reject);
-        });
-      });
-  const settleAll = () =>
-    act(async () => {
-      settlers.splice(0).forEach((settle) => settle());
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    });
-
-  return { respond, settleAll };
-};
 
 const getInput = () => screen.getByRole('textbox', { name: '도서 검색어' });
 
@@ -248,6 +227,7 @@ describe('전체 검색', () => {
     await settleAll();
 
     expect(await screen.findAllByRole('listitem')).toHaveLength(10);
+    await waitForIdle();
     expect(getInput()).toHaveFocus();
   });
 
@@ -270,6 +250,7 @@ describe('전체 검색', () => {
     expect(getResultRegion()).toHaveFocus();
 
     await settleAll();
+    await waitForIdle();
 
     expect(getCountText('1,234')).toBeInTheDocument();
     expect(getResultRegion()).toHaveFocus();
@@ -295,9 +276,11 @@ describe('전체 검색', () => {
     expect(getInput()).toHaveValue('둘째');
     expect(screen.getByRole('status')).toBeInTheDocument();
 
+    await waitFor(() => expect(adapter).toHaveBeenCalledTimes(3));
     await settleAll();
 
-    expect(getCountText('1')).toBeInTheDocument();
+    await waitFor(() => expect(getCountText('1')).toBeInTheDocument());
+    await waitForIdle();
     expect(getResultRegion()).toHaveFocus();
   });
 

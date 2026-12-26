@@ -10,20 +10,31 @@ import { useBookSearchQuery } from '@/domains/books/api/queries';
 import { SearchBox } from '@/domains/books/libraries/search/components/SearchBox';
 import { SEARCH_PARAMS } from '@/domains/books/libraries/search/constants/searchParams';
 import { SEARCH_STATUS } from '@/domains/books/libraries/search/constants/searchStatus';
+import useNextPageFocus from '@/domains/books/libraries/search/hooks/useNextPageFocus';
 import useSearchFocus from '@/domains/books/libraries/search/hooks/useSearchFocus';
 import { getSearchCondition } from '@/domains/books/libraries/search/utils/getSearchCondition';
 import { getSearchStatus } from '@/domains/books/libraries/search/utils/getSearchStatus';
 import { BookList } from '@/domains/books/libraries/shared/components/BookList';
+import useInfiniteScroll from '@/domains/books/libraries/shared/hooks/useInfiniteScroll';
 
 const SearchContainer = () => {
   const resultHeadingId = useId();
   const { key: locationKey } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const condition = getSearchCondition({ searchParams });
-  const { data, isError, errorUpdateCount, refetch } =
-    useBookSearchQuery(condition);
+  const {
+    data,
+    isError,
+    isFetching,
+    isFetchNextPageError,
+    hasNextPage,
+    errorUpdateCount,
+    fetchNextPage,
+    refetch,
+  } = useBookSearchQuery(condition);
   const books = data?.pages.flatMap(({ documents }) => documents);
   const firstPage = data?.pages[0];
+  const bookCount = books?.length ?? 0;
   const totalCount = firstPage?.meta.total_count ?? 0;
   const status = getSearchStatus({
     query: condition.query,
@@ -36,6 +47,20 @@ const SearchContainer = () => {
       status,
       errorCount: errorUpdateCount,
     });
+
+  const { listRef, retryButtonRef, onNextPageFocusRequest } = useNextPageFocus({
+    locationKey,
+    bookCount,
+    errorCount: errorUpdateCount,
+  });
+
+  const onNextPageLoad = () => fetchNextPage({ cancelRefetch: false });
+
+  const { endRef } = useInfiniteScroll({
+    itemCount: bookCount,
+    canLoadMore: hasNextPage && !isFetching && !isFetchNextPageError,
+    onLoadMore: onNextPageLoad,
+  });
 
   const handleSearchSubmit = (query: string) => {
     const nextParams = new URLSearchParams({ [SEARCH_PARAMS.QUERY]: query });
@@ -55,6 +80,13 @@ const SearchContainer = () => {
     refetch();
   };
 
+  const handleNextPageRetryClick = () => {
+    onNextPageFocusRequest();
+    onNextPageLoad();
+  };
+
+  const shouldShowNextPageLoading = isFetching && hasNextPage;
+  const shouldShowNextPageError = isFetchNextPageError && !isFetching;
   const shouldShowCount =
     status !== SEARCH_STATUS.LOADING && status !== SEARCH_STATUS.FAIL;
   const shouldShowNoData =
@@ -92,7 +124,25 @@ const SearchContainer = () => {
           </div>
           {status === SEARCH_STATUS.SUCCESS && books && (
             <div className='pt-9'>
-              <BookList books={books} key={locationKey} />
+              <BookList books={books} key={locationKey} listRef={listRef}>
+                <div ref={endRef}>
+                  {shouldShowNextPageLoading && (
+                    <div className='flex justify-center py-7.5'>
+                      <Spinner message='다음 결과를 불러오는 중입니다.' />
+                    </div>
+                  )}
+                  {shouldShowNextPageError && (
+                    <div className='flex justify-center pt-10 pb-7.5'>
+                      <ErrorState
+                        message='다음 결과를 불러오지 못했습니다.'
+                        messageRole='alert'
+                        retryButtonRef={retryButtonRef}
+                        onRetryClick={handleNextPageRetryClick}
+                      />
+                    </div>
+                  )}
+                </div>
+              </BookList>
             </div>
           )}
           {shouldShowNoData && (

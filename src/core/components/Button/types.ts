@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 import type { BUTTON_SIZES, BUTTON_VARIANTS } from '@/core/constants/button';
 
@@ -16,10 +16,7 @@ export interface ButtonStyleParams {
 
 export interface ButtonProps
   extends
-    Omit<
-      ButtonHTMLAttributes<HTMLButtonElement>,
-      'children' | 'className' | 'style'
-    >,
+    Omit<ComponentPropsWithRef<'button'>, 'children' | 'className' | 'style'>,
     Omit<ButtonStyleParams, 'hasIcon'> {
   label: string;
   icon?: ReactNode;
